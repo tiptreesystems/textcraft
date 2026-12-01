@@ -1,0 +1,42 @@
+{
+  "id": "expert-team1-chat-window-10",
+  "shared_ally_observations": false,
+  "enable_team_chat": true,
+  "conversation_history_window": 10,
+  "players": [
+    {
+      "id": "gpt-6-astra-xhigh-no-scratchpad-team1",
+      "model": "azure/gpt-6-astra",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "output_token_limit_param": "max_completion_tokens",
+      "litellm_extras": {
+        "reasoning_effort": "xhigh",
+        "allowed_openai_params": [
+          "reasoning_effort"
+        ]
+      }
+    },
+    {
+      "id": "claude-fable-5-1-high-no-scratchpad-team1",
+      "model": "anthropic/claude-fable-5-1",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "thinking": {
+          "type": "adaptive",
+          "display": "summarized"
+        },
+        "output_config": {
+          "effort": "high"
+        },
+        "allowed_openai_params": [
+          "thinking",
+          "output_config"
+        ]
+      }
+    }
+  ]
+}

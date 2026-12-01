@@ -1,0 +1,46 @@
+{
+  "players": [
+    {
+      "id": "haiku-4.5",
+      "model": "anthropic/claude-haiku-4-5",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    {
+      "id": "luna-5.6",
+      "model": "azure/gpt-5.6-luna",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "reasoning_effort": "xhigh"
+      }
+    },
+    {
+      "id": "sonnet-5",
+      "model": "anthropic/claude-sonnet-5",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "thinking": {
+          "type": "adaptive",
+          "display": "summarized"
+        },
+        "output_config": {
+          "effort": "high"
+        },
+        "allowed_openai_params": [
+          "thinking",
+          "output_config"
+        ]
+      }
+    }
+  ]
+}

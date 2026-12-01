@@ -1,0 +1,47 @@
+[project]
+name = "textcraft"
+version = "1.0.0"
+description = "A text-based real-time strategy game for LLM-vs-LLM competition"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = [
+    "backoff>=2.2",
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+    "pydantic>=2.0",
+    "litellm[google]>=1.99.0,<2",
+    "mcp==1.29.0",
+    "networkx>=3.0",
+    "python-dotenv>=1.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2",
+]
+
+[project.scripts]
+textcraft-match = "examples.demo_1v1_llms:main"
+textcraft-team-match = "examples.demo_2v2_llms:main"
+textcraft-tournament = "examples.run_tournament:main"
+textcraft-swiss = "examples.run_swiss_tournament:main"
+textcraft-team-matchup = "examples.run_team_matchup:main"
+textcraft-train = "main_experiments.skills.train_handbook:main"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["textcraft*", "examples", "main_experiments", "main_experiments.skills"]
+
+[tool.setuptools]
+py-modules = []
+
+[tool.setuptools.package-data]
+"textcraft" = ["maps/pool/*.json"]
+"textcraft.agents" = ["*.md"]
+"textcraft.replay" = ["templates/*.html", "sprites/*.png", "sprites/units/*.png", "sprites/buildings/*.png"]
+"textcraft.teacher" = ["codex_profiles.json", "prompts/*.md"]

@@ -1,0 +1,2 @@
+- **Fogged resources**: fogged resource nodes appear under **MEMORY** as `resource at (x, y) reserve P/Q` (last-seen reserve; no id; under `Tick N:`, not under a player header).
+- **Memory ownership**: last-seen units and structures under **MEMORY** nest as `P{n}` → `Tick N:` (player outer, tick inner).

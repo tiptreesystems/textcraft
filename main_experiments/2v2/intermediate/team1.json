@@ -1,0 +1,45 @@
+{
+  "id": "intermediate-team1-chat-window-10",
+  "shared_ally_observations": false,
+  "enable_team_chat": true,
+  "conversation_history_window": 10,
+  "players": [
+    {
+      "id": "claude-sonnet-5-high-no-scratchpad-team1",
+      "model": "vertex_ai/claude-sonnet-5",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "thinking": {
+          "type": "adaptive",
+          "display": "summarized"
+        },
+        "output_config": {
+          "effort": "high"
+        },
+        "allowed_openai_params": [
+          "thinking",
+          "output_config"
+        ]
+      }
+    },
+    {
+      "id": "gemini-3.1-pro-low-no-scratchpad-team1",
+      "model": "vertex_ai/gemini-3.1-pro-preview",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "extra_body": {
+          "generationConfig": {
+            "thinkingConfig": {
+              "thinkingLevel": "LOW",
+              "includeThoughts": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

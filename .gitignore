@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Outputs
+/data/
+/logs/
+/runs/
+
+# OS
+.DS_Store

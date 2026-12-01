@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TextCraft Replay — {{MAP_NAME}}</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #58a6ff;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+}
+.replay-shell { width: 100%; max-width: 1440px; }
+.replay-grid {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr) 272px;
+    gap: 14px;
+    align-items: start;
+}
+.players-col {
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.center-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.panel {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.panel h3, .panel-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #30363d;
+    color: #8b949e;
+}
+.panel-header { display: flex; justify-content: space-between; align-items: center; }
+.panel-hint { color: #484f58; font-size: 10px; text-transform: none; letter-spacing: 0; }
+.player-card { border-left: 3px solid var(--player-color, #58a6ff); }
+.player-name {
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
+    border: none;
+    padding: 0;
+    margin-bottom: 6px;
+}
+.player-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.stat-chip {
+    font-size: 11px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+.stat-chip .label { color: #6e7681; margin-right: 3px; }
+.player-detail { font-size: 11px; color: #8b949e; margin-bottom: 4px; line-height: 1.4; }
+.player-upgrades { font-size: 10px; color: #6e7681; margin-top: 4px; }
+.player-upgrades .label { margin-right: 4px; }
+.p1-color { color: #79c0ff; }
+.p2-color { color: #ff9a8b; }
+.panel .stat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+.stat .label { color: #8b949e; }
+.stat .value { font-weight: 600; }
+.unit-list {
+    font-size: 11px;
+    color: #8b949e;
+    margin-top: 2px;
+}
+.unit-list span { margin-right: 6px; }
+.production-queue { font-size: 10px; color: #8b949e; margin-top: 4px; }
+.production-queue .pq-item { display: flex; justify-content: space-between; margin-bottom: 2px; }
+.production-queue .pq-type { color: #58a6ff; }
+.production-queue .pq-time { color: #d29922; }
+canvas {
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    cursor: crosshair;
+    display: block;
+}
+.transport-bar {
+    flex: 0 0 auto;
+    margin-top: 8px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.transport-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 38px;
+}
+.transport-controls button, .view-buttons button {
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+}
+.transport-controls button:hover, .view-buttons button:hover { background: #30363d; }
+.transport-controls button.active, .view-buttons button.active {
+    background: #1f6feb;
+    border-color: var(--player-color, #58a6ff);
+}
+.view-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 28px;
+}
+.view-buttons button { font-size: 11px; padding: 3px 8px; border-color: var(--player-color, #30363d); }
+.team-view-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 4px 8px;
+    min-width: 120px;
+    background: #0d1117;
+    border-left: 3px solid var(--team-color, #58a6ff);
+}
+.team-view-header { font-size: 10px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+.team-view-players { font-size: 10px; color: #c9d1d9; line-height: 1.3; margin-bottom: 2px; }
+.team-view-btn { width: 100%; }
+.legend-outline {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--player-color, #58a6ff);
+    border-radius: 2px;
+    display: inline-block;
+    background: #1e2128;
+}
+.worker-line { font-size: 10px; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hoverable { cursor: help; border-radius: 3px; padding: 1px 3px; margin: 0 -3px; }
+.hoverable:hover { background: #21262d; }
+.player-orders-section { margin-top: 8px; border-top: 1px solid #30363d; padding-top: 6px; }
+.player-orders { font-size: 10px; max-height: 100px; overflow-y: auto; }
+.player-orders .order-line { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.transport-controls .sep { width: 1px; height: 22px; background: #30363d; }
+.alerts-panel {
+    flex: 0 0 88px;
+    height: 88px;
+    margin-top: 8px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.alerts-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px 6px;
+    font-size: 11px;
+    line-height: 1.45;
+}
+.alert-line { margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alert-p { font-weight: 600; margin-right: 4px; }
+.player-pid { font-weight: 600; margin-right: 4px; }
+.alert-tag { color: #c9d1d9; font-weight: 600; }
+.alert-pos { color: #6e7681; margin-left: 4px; }
+.tick-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 300px;
+    height: 6px;
+    background: #21262d;
+    border-radius: 3px;
+    outline: none;
+}
+.tick-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #58a6ff;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.tick-label {
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 90px;
+    text-align: center;
+}
+.speed-label {
+    font-size: 12px;
+    color: #8b949e;
+    min-width: 40px;
+    text-align: center;
+}
+.legend {
+    margin-top: 12px;
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: #8b949e;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+}
+.legend-swatch.legend-sprite {
+    padding: 0;
+    overflow: hidden;
+    background: #1e2128;
+    box-sizing: border-box;
+}
+.legend-swatch.legend-sprite img {
+    width: 12px;
+    height: 12px;
+    display: block;
+    image-rendering: pixelated;
+}
+.tooltip {
+    position: fixed;
+    background: #1c2128;
+    border: 1px solid #444c56;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    max-width: 280px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+.game-over-banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(13, 17, 23, 0.92);
+    border: 2px solid #58a6ff;
+    border-radius: 12px;
+    padding: 24px 40px;
+    text-align: center;
+    display: none;
+    z-index: 50;
+}
+.game-over-banner h2 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+.canvas-wrap {
+    position: relative;
+}
+.resource-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.resource-bar .bar-bg {
+    flex: 1;
+    height: 6px;
+    background: #21262d;
+    border-radius: 3px;
+    overflow: hidden;
+}
+.resource-bar .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.15s;
+}
+/* Clickable structure items in sidebar */
+.struct-list { font-size: 11px; margin-top: 6px; }
+.struct-item {
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    color: #8b949e;
+    transition: background 0.12s;
+}
+.struct-item:hover { background: #21262d; }
+.struct-detail {
+    display: none;
+    padding: 4px 8px 6px;
+    margin: 2px 0 4px;
+    font-size: 11px;
+    color: #8b949e;
+    background: #0d1117;
+    border-radius: 4px;
+    border-left: 2px solid #30363d;
+}
+.struct-detail.open { display: block; }
+.struct-detail div { margin-bottom: 2px; }
+.struct-detail .sd-label { color: #6e7681; }
+.struct-detail .sd-value { color: #c9d1d9; }
+.orders-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.orders-col h4 { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+.order-line { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order-move { color: #8b949e; }
+.order-attack { color: #f97583; }
+.order-build { color: #d29922; }
+.order-produce { color: #58a6ff; }
+.order-harvest { color: #3fb950; }
+.order-research { color: #bc8cff; }
+.order-other { color: #8b949e; }
+.order-line.order-failed span { color: #a40e26 !important; }
+.alert-order-failed .alert-tag,
+.alert-order-failed .alert-pos { color: #a40e26; }
+.no-data { color: #484f58; font-style: italic; }
+.conversation-panel { margin-top: 4px; }
+.conversation-scroll {
+    font-size: 11px;
+    line-height: 1.45;
+    max-height: 200px;
+    overflow-y: auto;
+}
+.conversation-tick { margin: 8px 0 3px; color: #8b949e; font-weight: 600; }
+.conversation-tick:first-child { margin-top: 0; }
+.conversation-line { margin-bottom: 6px; word-break: break-word; }
+.conversation-speaker { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>TEXTCRAFT REPLAY — {{MAP_NAME_UPPER}}</h1>
+
+<div class="replay-shell" id="replay-shell">
+<div class="replay-grid">
+    <div class="players-col" id="players-col-left"></div>
+
+    <div class="center-col">
+        <div class="canvas-wrap">
+            <canvas id="map"></canvas>
+            <div class="game-over-banner" id="game-over">
+                <h2 id="go-text"></h2>
+                <p id="go-detail" style="color: #8b949e;"></p>
+            </div>
+        </div>
+        <div class="transport-bar">
+            <div class="transport-controls">
+                <button id="btn-start" title="Go to start">&#x23EE;</button>
+                <button id="btn-prev" title="Previous tick">&#x25C0;</button>
+                <button id="btn-play" title="Play/Pause">&#x25B6;</button>
+                <button id="btn-next" title="Next tick">&#x25B6;&#x25B6;</button>
+                <button id="btn-end" title="Go to end">&#x23ED;</button>
+                <input type="range" class="tick-slider" id="slider" min="0" value="0">
+                <span class="tick-label" id="tick-label">Tick 0</span>
+                <button id="btn-slower">&#x2212;</button>
+                <span class="speed-label" id="speed-label">1x</span>
+                <button id="btn-faster">+</button>
+            </div>
+            <div class="view-buttons" id="view-buttons"></div>
+        </div>
+        <div class="alerts-panel">
+            <div class="panel-header">Alerts <span class="panel-hint" id="alerts-count"></span></div>
+            <div class="alerts-scroll" id="alerts-content"><div class="no-data">—</div></div>
+        </div>
+    </div>
+
+    <div class="players-col" id="players-col-right"></div>
+</div>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const REPLAY = {{REPLAY_JSON}};
+const CONFIG = REPLAY.config || {};
+const PLAYER_NAMES = REPLAY.player_names || {};
+const TEAMS = REPLAY.teams || null;
+const CONVERSATION = REPLAY.conversation || null;
+const SHARED_ALLY_OBS = REPLAY.shared_ally_observations || {};
+
+const PLAYER_IDS = (REPLAY.ticks[0].players || []).map(p => p.id);
+const TEAM_MODE = !!(TEAMS && PLAYER_IDS.length > 2);
+const NUM_PLAYERS = PLAYER_IDS.length;
+
+function playerDisplayName(playerNum) {
+    const key = String(playerNum);
+    return PLAYER_NAMES[key] || PLAYER_NAMES[playerNum] || ('Player ' + playerNum);
+}
+
+function playerIndexName(playerIdx) {
+    return playerDisplayName(PLAYER_IDS[playerIdx]);
+}
+
+/** Hoverable P{n} label; tip shows the replay model/player name. */
+function playerPidHoverHtml(playerNum) {
+    const tip = playerDisplayName(playerNum);
+    const color = PLAYER_COLORS[playerColorIndex(playerNum) % PLAYER_COLORS.length] || '#c9d1d9';
+    return `<span class="player-pid hoverable" style="color:${color}" ${hoverableDataAttrs(tip, emptyHighlights())}>P${playerNum}</span>`;
+}
+
+function teamSharesAllyObs(teamNum) {
+    const v = SHARED_ALLY_OBS[String(teamNum)];
+    if (v === undefined) {
+        const v2 = SHARED_ALLY_OBS[teamNum];
+        if (v2 === undefined) return true;
+        return !!v2;
+    }
+    return !!v;
+}
+
+/** Vision fog groups: shared teams → one group; private → one group per player. */
+function buildVisionGroups() {
+    const groups = [];
+    if (TEAMS && TEAMS.length) {
+        for (let ti = 0; ti < TEAMS.length; ti++) {
+            const teamNum = ti + 1;
+            const members = (TEAMS[ti] || []).filter(pid => PLAYER_IDS.indexOf(pid) >= 0);
+            if (!members.length) continue;
+            if (teamSharesAllyObs(teamNum) || members.length === 1) {
+                groups.push({
+                    label: members.map(p => `P${p}`).join('+'),
+                    players: members.slice(),
+                });
+            } else {
+                for (const pid of members) {
+                    groups.push({ label: `P${pid}`, players: [pid] });
+                }
+            }
+        }
+    } else {
+        for (const pid of PLAYER_IDS) {
+            groups.push({ label: `P${pid}`, players: [pid] });
+        }
+    }
+    return groups;
+}
+const VISION_GROUPS = buildVisionGroups();
+const NUM_VISION_GROUPS = VISION_GROUPS.length;
+
+function playerTeamId(playerNum) {
+    const p = REPLAY.ticks[0].players.find(x => x.id === playerNum);
+    if (p && p.team_id) return p.team_id;
+    if (TEAM_MODE && TEAMS) {
+        for (let ti = 0; ti < TEAMS.length; ti++) {
+            if (TEAMS[ti].indexOf(playerNum) >= 0) return ti + 1;
+        }
+    }
+    return playerNum;
+}
+
+function playerPanelTitle(playerNum) {
+    return `${playerPidHoverHtml(playerNum)} \u00b7 T${playerTeamId(playerNum)}`;
+}
+
+function playerColorIndex(playerNum) {
+    const idx = PLAYER_IDS.indexOf(playerNum);
+    return idx >= 0 ? idx : 0;
+}
+
+const P1_COLOR = '#79c0ff';
+const P2_COLOR = '#ff9a8b';
+const P1_STRUCT = '#388bfd';
+const P2_STRUCT = '#ff7b72';
+const P1_STRUCT_BUILDING = '#0550ae';
+const P2_STRUCT_BUILDING = '#a40e26';
+const ORDER_ERROR_COLOR = '#a40e26';
+const P4_COLOR = '#ff85c0';
+const P4_STRUCT = '#f06595';
+
+const PLAYER_COLORS = TEAM_MODE
+    ? ['#79c0ff', '#0550ae', '#ff9a8b', P4_COLOR]
+    : [P1_COLOR, P2_COLOR];
+const PLAYER_STRUCT_COLORS = TEAM_MODE
+    ? ['#388bfd', '#033d8b', '#ff7b72', P4_STRUCT]
+    : [P1_STRUCT, P2_STRUCT];
+
+const PLAYER_STAT_TIPS = {
+    res: 'Resources — current balance available for building, training, and research.',
+    income: 'Income — estimated resources gained per tick from active harvesters.',
+    units: 'Units — number of living units on the map.',
+    structs: 'Structures — number of living buildings on the map.',
+};
+
+function statChipHtml(pid, statKey, label) {
+    const tip = PLAYER_STAT_TIPS[statKey];
+    return `<span class="stat-chip hoverable" data-tip="${escapeAttr(tip)}" data-highlight-units="[]" data-highlight-structs="[]" data-highlight-cells="[]"><span class="label">${label}</span><span id="p${pid}-${statKey}">0</span></span>`;
+}
+
+function buildPlayerCard(pid, color) {
+    return `<div class="panel player-card" id="player-card-${pid}" style="--player-color:${color}">
+            <h3 class="player-name" id="p${pid}-name" style="color:${color}">${playerPanelTitle(pid)}</h3>
+            <div class="player-stats">
+                ${statChipHtml(pid, 'res', '$')}
+                ${statChipHtml(pid, 'income', '+')}
+                ${statChipHtml(pid, 'units', 'U')}
+                ${statChipHtml(pid, 'structs', 'S')}
+            </div>
+            <div class="player-detail" id="p${pid}-detail"></div>
+            <div class="struct-list" id="p${pid}-structures"></div>
+            <div id="p${pid}-extractors"></div>
+            <div class="production-queue" id="p${pid}-production"></div>
+            <div class="player-upgrades"><span class="label">Up:</span> <span id="p${pid}-upgrades">&#x2014;</span></div>
+            <div class="player-orders-section">
+                <div class="panel-header">Orders</div>
+                <div class="player-orders" id="p${pid}-orders"></div>
+            </div>
+        </div>`;
+}
+
+function buildPlayerPanels() {
+    const left = document.getElementById('players-col-left');
+    const right = document.getElementById('players-col-right');
+    left.innerHTML = '';
+    right.innerHTML = '';
+    const split = Math.ceil(NUM_PLAYERS / 2);
+    for (let i = 0; i < NUM_PLAYERS; i++) {
+        const pid = PLAYER_IDS[i];
+        const card = buildPlayerCard(pid, PLAYER_COLORS[i % PLAYER_COLORS.length]);
+        if (i < split) left.innerHTML += card;
+        else right.innerHTML += card;
+    }
+}
+
+function teamChatColumn(teamId) {
+    if (!TEAMS || !TEAMS[teamId - 1]) return null;
+    const teamPlayers = TEAMS[teamId - 1];
+    const split = Math.ceil(NUM_PLAYERS / 2);
+    const colId = teamPlayers[0] <= split ? 'players-col-left' : 'players-col-right';
+    return document.getElementById(colId);
+}
+
+function conversationWindowForTeam(teamId) {
+    return CONVERSATION?.team_windows?.[teamId] ?? CONVERSATION?.window ?? 1;
+}
+
+function buildConversationPanels() {
+    if (!CONVERSATION || !CONVERSATION.enabled_teams || !CONVERSATION.enabled_teams.length) return;
+    for (const teamId of CONVERSATION.enabled_teams) {
+        const col = teamChatColumn(teamId);
+        if (!col) continue;
+        const windowSize = conversationWindowForTeam(teamId);
+        col.insertAdjacentHTML('beforeend', `
+            <div class="panel conversation-panel" id="conversation-team-${teamId}">
+                <div class="panel-header">Team Chat <span class="panel-hint">(last ${windowSize} tick${windowSize === 1 ? '' : 's'})</span></div>
+                <div class="conversation-scroll" id="conversation-content-team-${teamId}"><div class="no-data">\u2014</div></div>
+            </div>`);
+    }
+}
+
+function updateConversationPanels(tickData) {
+    if (!CONVERSATION || !CONVERSATION.enabled_teams) return;
+    const tick = tickData.tick;
+    for (const teamId of CONVERSATION.enabled_teams) {
+        const el = document.getElementById(`conversation-content-team-${teamId}`);
+        if (!el) continue;
+        const windowSize = conversationWindowForTeam(teamId);
+        const minTick = Math.max(0, tick - windowSize + 1);
+        // Window N = all team messages from ticks [tick - N + 1, tick] inclusive.
+        // Window 1 at tick T shows every teammate message sent on tick T.
+        const messages = (CONVERSATION.messages || [])
+            .filter(m => m.team_id === teamId && m.tick >= minTick && m.tick <= tick)
+            .sort((a, b) => (a.tick - b.tick) || (a.from_player_id - b.from_player_id));
+        if (!messages.length) {
+            el.innerHTML = '<div class="no-data">\u2014</div>';
+            continue;
+        }
+        const rendered = [];
+        let renderedTick = null;
+        for (const m of messages) {
+            if (m.tick !== renderedTick) {
+                rendered.push(`<div class="conversation-tick">TICK ${m.tick}</div>`);
+                renderedTick = m.tick;
+            }
+            const idx = m.from_player_id - 1;
+            const color = PLAYER_COLORS[idx] || '#c9d1d9';
+            const text = escapeAttr(m.content);
+            rendered.push(`<div class="conversation-line"><span class="conversation-speaker" style="color:${color}">${playerPidHoverHtml(m.from_player_id)}:</span> <span class="conversation-text" style="color:${color}">${text}</span></div>`);
+        }
+        el.innerHTML = rendered.join('');
+    }
+}
+
+function buildViewButtons() {
+    const container = document.getElementById('view-buttons');
+    container.innerHTML = '<button id="btn-view-full" class="view-btn active" title="Full view (0/g)">Full</button>';
+    for (let gi = 0; gi < VISION_GROUPS.length; gi++) {
+        const g = VISION_GROUPS[gi];
+        const colorPid = g.players[0];
+        const color = PLAYER_COLORS[playerColorIndex(colorPid) % PLAYER_COLORS.length];
+        const viewNum = gi + 1;
+        container.innerHTML += `<button id="btn-view-g${viewNum}" class="view-btn" style="--player-color:${color}" title="${g.label} perspective (${viewNum})">${g.label}</button>`;
+    }
+    document.getElementById('btn-view-full').addEventListener('click', () => setFogView(0));
+    for (let gi = 0; gi < VISION_GROUPS.length; gi++) {
+        const viewNum = gi + 1;
+        document.getElementById(`btn-view-g${viewNum}`).addEventListener('click', () => setFogView(viewNum));
+    }
+}
+
+buildPlayerPanels();
+buildConversationPanels();
+buildViewButtons();
+
+const CELL = 20;
+const map = REPLAY.map;
+const W = map.width, H = map.height;
+const canvas = document.getElementById('map');
+const ctx = canvas.getContext('2d');
+canvas.width = W * CELL;
+canvas.height = H * CELL;
+
+const TERRAIN_COLORS = {
+    open: '#1e2128',
+    high_ground: '#2d3340',
+    ramp: '#4a3d28',
+    impassable: '#0f1318',
+    resource_low: '#7c6a2a',
+    resource_high: '#7c6a2a',
+};
+
+const EXTRACTOR_BORDER = '#d29922';
+const EXTRACTOR_DEPLETED = '#5c4a1a';
+const NODE_FULL = '#d29922';
+const NODE_EMPTY = '#3d2e0e';
+
+const UNIT_LETTERS = {
+    worker: 'W', scout: 'S', soldier: 'D',
+    marauder: 'A', striker: 'K', enforcer: 'E', tank: 'T',
+};
+const STRUCT_LETTERS = {
+    command_center: 'C', extractor: 'E', barracks: 'B',
+    tech_lab: 'T', machine_shop: 'K', weapons_lab: 'L',
+};
+
+// =========================================================================
+// Sprite assets (file-based; see textcraft/replay/sprites/)
+// =========================================================================
+const SPRITE_MANIFEST = {{SPRITE_MANIFEST_JSON}};
+
+const SPRITES = {};
+const STRUCT_SPRITES = {};
+const RESOURCE_SPRITE = { img: new Image(), loaded: false };
+const DEATH_SPRITE = { img: new Image(), loaded: false };
+
+function collectSpriteSources(manifestSection) {
+    const sources = {};
+    for (const [key, fileSrc] of Object.entries(manifestSection || {})) {
+        if (fileSrc) sources[key] = fileSrc;
+    }
+    return sources;
+}
+
+function loadSpriteRegistry(registry, sources) {
+    const entries = Object.entries(sources);
+    if (!entries.length) return Promise.resolve();
+    return new Promise((resolve) => {
+        let remaining = entries.length;
+        function done() {
+            remaining -= 1;
+            if (remaining <= 0) resolve();
+        }
+        for (const [key, src] of entries) {
+            const obj = { img: new Image(), loaded: false };
+            registry[key] = obj;
+            obj.img.onload = () => { obj.loaded = true; done(); };
+            obj.img.onerror = () => { done(); };
+            obj.img.src = src;
+        }
+    });
+}
+
+function loadSingleSprite(spriteObj, src) {
+    if (!src) return Promise.resolve();
+    return new Promise((resolve) => {
+        spriteObj.img.onload = () => { spriteObj.loaded = true; resolve(); };
+        spriteObj.img.onerror = () => { resolve(); };
+        spriteObj.img.src = src;
+    });
+}
+
+function drawSpriteAt(spriteObj, gridX, gridY, size) {
+    if (!spriteObj || !spriteObj.loaded) return false;
+    const px = gridX * CELL;
+    const py = gridY * CELL;
+    const s = size || CELL;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(spriteObj.img, px, py, s, s);
+    return true;
+}
+
+let lastRenderedTickData = null;
+let hoverHighlights = { unitIds: new Set(), structIds: new Set(), cells: new Set() };
+
+function emptyHighlights() {
+    return { unitIds: new Set(), structIds: new Set(), cells: new Set() };
+}
+
+function escapeAttr(text) {
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;');
+}
+
+function hoverableDataAttrs(tip, highlights) {
+    const h = highlights || emptyHighlights();
+    const cells = [...h.cells].map(c => {
+        if (Array.isArray(c)) return c;
+        const parts = String(c).split(',');
+        return [parseInt(parts[0], 10), parseInt(parts[1], 10)];
+    });
+    return `data-tip="${escapeAttr(tip)}"`
+        + ` data-highlight-units="${escapeAttr(JSON.stringify([...h.unitIds]))}"`
+        + ` data-highlight-structs="${escapeAttr(JSON.stringify([...h.structIds]))}"`
+        + ` data-highlight-cells="${escapeAttr(JSON.stringify(cells))}"`;
+}
+
+function hoverableAttrs(tip, highlights) {
+    return `class="hoverable" ${hoverableDataAttrs(tip, highlights)}`;
+}
+
+function resolveEntityId(tickData, partialId) {
+    if (!partialId || !tickData) return null;
+    for (const p of tickData.players) {
+        for (const u of p.units) {
+            if (u.id === partialId || u.id.startsWith(partialId)) return u.id;
+        }
+        for (const s of p.structures) {
+            if (s.id === partialId || s.id.startsWith(partialId)) return s.id;
+        }
+    }
+    return null;
+}
+
+function lookupEntity(tickData, partialId) {
+    const id = resolveEntityId(tickData, partialId);
+    if (!id || !tickData) return null;
+    for (const p of tickData.players) {
+        for (const u of p.units) {
+            if (u.id === id) return { id, type: u.type, kind: 'unit' };
+        }
+        for (const s of p.structures) {
+            if (s.id === id) return { id, type: s.type, kind: 'structure' };
+        }
+    }
+    return null;
+}
+
+function formatEntityRef(tickData, partialId) {
+    if (!partialId) return '?';
+    const entity = lookupEntity(tickData, partialId);
+    if (!entity) return String(partialId);
+    return `${entity.id} (${entity.type})`;
+}
+
+function formatEntityRefs(tickData, ids) {
+    if (!ids || !ids.length) return '';
+    return ids.map(id => formatEntityRef(tickData, id)).join(', ');
+}
+
+function entityHighlightKind(tickData, entityId) {
+    if (!entityId || !tickData) return null;
+    for (const p of tickData.players) {
+        if (p.units.some(u => u.id === entityId)) return 'unit';
+        if (p.structures.some(s => s.id === entityId)) return 'struct';
+    }
+    return null;
+}
+
+function addEntityHighlight(h, tickData, partialId) {
+    const id = resolveEntityId(tickData, partialId);
+    if (!id) return;
+    const kind = entityHighlightKind(tickData, id);
+    if (kind === 'unit') h.unitIds.add(id);
+    else if (kind === 'struct') h.structIds.add(id);
+}
+
+function addCellHighlight(h, x, y) {
+    if (x === undefined || y === undefined) return;
+    h.cells.add(x + ',' + y);
+}
+
+function highlightEntitiesAtPos(h, tickData, x, y) {
+    if (!tickData || x === undefined || y === undefined) return;
+    for (const p of tickData.players) {
+        for (const u of p.units) {
+            if (u.pos[0] === x && u.pos[1] === y) h.unitIds.add(u.id);
+        }
+        for (const s of p.structures) {
+            if (s.pos[0] === x && s.pos[1] === y) h.structIds.add(s.id);
+        }
+    }
+}
+
+function drawMapHighlights(tickData) {
+    if (!hoverHighlights.unitIds.size && !hoverHighlights.structIds.size && !hoverHighlights.cells.size) {
+        return;
+    }
+    ctx.save();
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.shadowColor = '#ffd700';
+    ctx.shadowBlur = 10;
+    function strokeCell(x, y) {
+        ctx.strokeRect(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, CELL - 3);
+    }
+    for (const cell of hoverHighlights.cells) {
+        const [x, y] = Array.isArray(cell) ? cell : String(cell).split(',').map(Number);
+        if (!isNaN(x) && !isNaN(y)) strokeCell(x, y);
+    }
+    for (let i = 0; i < tickData.players.length; i++) {
+        for (const u of tickData.players[i].units) {
+            if (hoverHighlights.unitIds.has(u.id)) strokeCell(u.pos[0], u.pos[1]);
+        }
+        for (const s of tickData.players[i].structures) {
+            if (hoverHighlights.structIds.has(s.id)) strokeCell(s.pos[0], s.pos[1]);
+        }
+    }
+    ctx.restore();
+}
+
+function applyHoverFromElement(el) {
+    if (!el || !el.classList.contains('hoverable')) return;
+    const h = emptyHighlights();
+    try {
+        JSON.parse(el.dataset.highlightUnits || '[]').forEach(id => h.unitIds.add(id));
+        JSON.parse(el.dataset.highlightStructs || '[]').forEach(id => h.structIds.add(id));
+        JSON.parse(el.dataset.highlightCells || '[]').forEach(c => h.cells.add(c[0] + ',' + c[1]));
+    } catch (e) { /* ignore */ }
+    hoverHighlights = h;
+    if (lastRenderedTickData) drawMapOnly(lastRenderedTickData);
+}
+
+function clearMapHover() {
+    hoverHighlights = emptyHighlights();
+    if (lastRenderedTickData) drawMapOnly(lastRenderedTickData);
+}
+
+function showHoverTip(el, e) {
+    const tipEl = document.getElementById('tooltip');
+    const tip = el.dataset.tip;
+    if (!tipEl || !tip) return;
+    tipEl.innerHTML = formatTooltipHtml(tip);
+    tipEl.style.display = 'block';
+    tipEl.style.left = (e.clientX + 12) + 'px';
+    tipEl.style.top = (e.clientY + 12) + 'px';
+}
+
+function formatTooltipHtml(text) {
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>');
+}
+
+function hideHoverTip() {
+    const tipEl = document.getElementById('tooltip');
+    if (tipEl) tipEl.style.display = 'none';
+}
+
+const SPRITE_READY = Promise.all([
+    loadSpriteRegistry(SPRITES, collectSpriteSources(SPRITE_MANIFEST.units)),
+    loadSpriteRegistry(STRUCT_SPRITES, collectSpriteSources(SPRITE_MANIFEST.structures)),
+    loadSingleSprite(RESOURCE_SPRITE, SPRITE_MANIFEST.resource),
+    loadSingleSprite(DEATH_SPRITE, SPRITE_MANIFEST.death),
+]);
+
+function legendColorSwatch(bg, extra) {
+    return `<span class="legend-swatch" style="background:${bg};${extra || ''}"></span>`;
+}
+
+function legendSpriteSwatch(src, outlineColor) {
+    const outline = outlineColor ? ` outline:2px solid ${outlineColor};` : '';
+    return `<span class="legend-swatch legend-sprite" style="${outline}"><img src="${src}" alt=""></span>`;
+}
+
+function spriteLegendEntry(src, label, outlineColor) {
+    if (src) return `<div class="legend-item">${legendSpriteSwatch(src, outlineColor)} ${label}</div>`;
+    return '';
+}
+
+function buildLegend() {
+    const legend = document.getElementById('legend');
+    const terrain = [
+        ['#1e2128', 'Open'],
+        ['#2d3340', 'High Ground'],
+        ['#4a3d28', 'Ramp'],
+        ['#0f1318', 'Wall', 'border:1px solid #30363d'],
+    ];
+    let html = terrain.map(([bg, label, extra]) =>
+        `<div class="legend-item">${legendColorSwatch(bg, extra)} ${label}</div>`
+    ).join('');
+
+    if (RESOURCE_SPRITE.loaded && SPRITE_MANIFEST.resource) {
+        html += spriteLegendEntry(SPRITE_MANIFEST.resource, 'Resource');
+    } else {
+        html += `<div class="legend-item">${legendColorSwatch('#7c6a2a')} Resource</div>`;
+    }
+
+    const unitSpriteType = ['soldier', 'worker', 'scout', 'marauder', 'striker', 'enforcer', 'tank']
+        .find((t) => SPRITES[t] && SPRITES[t].loaded);
+    const unitSpriteSrc = unitSpriteType && SPRITE_MANIFEST.units
+        ? SPRITE_MANIFEST.units[unitSpriteType] : null;
+
+    for (let i = 0; i < NUM_PLAYERS; i++) {
+        const pid = i + 1;
+        const tid = playerTeamId(pid);
+        const label = `P${pid} T${tid}`;
+        if (unitSpriteSrc) {
+            html += spriteLegendEntry(unitSpriteSrc, label, PLAYER_COLORS[i]);
+        } else {
+            html += `<div class="legend-item"><span class="legend-outline" style="--player-color:${PLAYER_COLORS[i]}"></span> ${label}</div>`;
+        }
+    }
+
+    const ccSrc = STRUCT_SPRITES.command_center && STRUCT_SPRITES.command_center.loaded
+        ? SPRITE_MANIFEST.structures.command_center : null;
+    if (ccSrc) {
+        html += spriteLegendEntry(ccSrc, 'Structure');
+    } else {
+        html += `<div class="legend-item">${legendColorSwatch('#2a5494')} Structure</div>`;
+    }
+
+    const extSrc = STRUCT_SPRITES.extractor && STRUCT_SPRITES.extractor.loaded
+        ? SPRITE_MANIFEST.structures.extractor : null;
+    if (extSrc) {
+        html += spriteLegendEntry(extSrc, 'Extractor');
+    } else {
+        html += `<div class="legend-item">${legendColorSwatch('#2a5494', 'border:2px solid #d29922')} Extractor</div>`;
+    }
+
+    if (DEATH_SPRITE.loaded && SPRITE_MANIFEST.death) {
+        html += spriteLegendEntry(SPRITE_MANIFEST.death, 'Death');
+    }
+
+    html += '<div class="legend-item"><span style="color:#7ee787;">&#8594;</span> Move</div>';
+    html += '<div class="legend-item"><span style="color:#f85149;">&#8594;</span> Attack</div>';
+    legend.innerHTML = html;
+}
+
+let currentTick = 0;
+let playing = false;
+let playInterval = null;
+const speeds = [0.25, 0.5, 1, 2, 4, 8];
+let speedIdx = 2;
+
+// Fog of war: 0=full, 1..N = vision group (team or player)
+let fogView = 0;
+let explored = Array.from({length: NUM_VISION_GROUPS}, () => new Set());
+let exploredCache = Array.from({length: NUM_VISION_GROUPS}, () => ({}));
+const CACHE_INTERVAL = 10;
+
+function visionGroupIndex(view) {
+    return view - 1;
+}
+
+function computeVisibleForView(tickData, view) {
+    if (view <= 0) return null;
+    const groupIdx = visionGroupIndex(view);
+    const group = VISION_GROUPS[groupIdx];
+    if (!group) return null;
+    const visible = new Set();
+    for (const pid of group.players) {
+        const pidx = tickData.players.findIndex(p => p.id === pid);
+        if (pidx < 0) continue;
+        const v = computeVisible(tickData, pidx);
+        for (const c of v) visible.add(c);
+    }
+    return visible;
+}
+
+const slider = document.getElementById('slider');
+slider.max = REPLAY.ticks.length - 1;
+
+// =========================================================================
+// Fog of War — client-side vision recomputation
+// =========================================================================
+function isHighGround(x, y) {
+    return map.terrain[y] && map.terrain[y][x] === 'high_ground';
+}
+function isRamp(x, y) {
+    return map.terrain[y] && map.terrain[y][x] === 'ramp';
+}
+function isLowGround(x, y) {
+    const t = map.terrain[y] && map.terrain[y][x];
+    return t && t !== 'high_ground' && t !== 'ramp' && t !== 'impassable';
+}
+function adjacentToRamp(x, y) {
+    for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+            if (dx === 0 && dy === 0) continue;
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < W && ny >= 0 && ny < H && isRamp(nx, ny)) return true;
+        }
+    }
+    return false;
+}
+
+function computeVisible(tickData, playerIdx) {
+    const visible = new Set();
+    if (!CONFIG.unit_vision) return visible;
+    const p = tickData.players[playerIdx];
+    const hasOptics = p.upgrades && p.upgrades.indexOf('optics') >= 0;
+    const opticsBonus = hasOptics ? (CONFIG.optics_bonus || 2) : 0;
+
+    function addFrom(ox, oy, radius) {
+        const onLow = isLowGround(ox, oy);
+        const adjRamp = adjacentToRamp(ox, oy);
+        for (let dy = -radius; dy <= radius; dy++) {
+            for (let dx = -radius; dx <= radius; dx++) {
+                const tx = ox + dx, ty = oy + dy;
+                if (tx < 0 || tx >= W || ty < 0 || ty >= H) continue;
+                if (Math.max(Math.abs(dx), Math.abs(dy)) > radius) continue;
+                if (onLow && !adjRamp && isHighGround(tx, ty)) continue;
+                visible.add(tx + ',' + ty);
+            }
+        }
+    }
+
+    for (const u of p.units) {
+        let r = (CONFIG.unit_vision[u.type] || 3) + opticsBonus;
+        addFrom(u.pos[0], u.pos[1], r);
+    }
+    for (const s of p.structures) {
+        let r = (CONFIG.structure_vision[s.type] || 2) + opticsBonus;
+        addFrom(s.pos[0], s.pos[1], r);
+    }
+    return visible;
+}
+
+function computeVisibleForPlayer(tickData, groupIdx) {
+    const view = groupIdx + 1;
+    return computeVisibleForView(tickData, view);
+}
+
+function rebuildExplored(targetTick, playerIdx) {
+    // Find nearest cached checkpoint <= targetTick
+    let startTick = 0;
+    let startSet = new Set();
+    for (let t = targetTick; t >= 0; t--) {
+        if (t % CACHE_INTERVAL === 0 && exploredCache[playerIdx][t]) {
+            startTick = t;
+            startSet = new Set(exploredCache[playerIdx][t]);
+            break;
+        }
+    }
+    // Replay forward
+    for (let t = startTick; t <= targetTick; t++) {
+        const vis = fogView > 0
+            ? computeVisibleForPlayer(REPLAY.ticks[t], playerIdx)
+            : computeVisible(REPLAY.ticks[t], playerIdx);
+        for (const cell of vis) startSet.add(cell);
+        if (t % CACHE_INTERVAL === 0) {
+            exploredCache[playerIdx][t] = new Set(startSet);
+        }
+    }
+    explored[playerIdx] = startSet;
+}
+
+function updateExploredForward(playerIdx) {
+    const vis = fogView > 0
+        ? computeVisibleForPlayer(REPLAY.ticks[currentTick], playerIdx)
+        : computeVisible(REPLAY.ticks[currentTick], playerIdx);
+    for (const cell of vis) explored[playerIdx].add(cell);
+    if (currentTick % CACHE_INTERVAL === 0) {
+        exploredCache[playerIdx][currentTick] = new Set(explored[playerIdx]);
+    }
+}
+
+let lastRenderedTick = -1;
+let lastFogView = -1;
+
+// =========================================================================
+// Drawing
+// =========================================================================
+function isResourceTerrain(t) {
+    return t === 'resource_low' || t === 'resource_high' || t === 'resource';
+}
+
+function getResourceNodeAt(tickData, x, y) {
+    if (!tickData || !tickData.resource_nodes) return null;
+    for (const rn of tickData.resource_nodes) {
+        if (rn.pos[0] === x && rn.pos[1] === y) return rn;
+    }
+    return null;
+}
+
+function extractorAt(tickData, x, y) {
+    if (!tickData) return null;
+    for (const p of tickData.players) {
+        for (const s of p.structures) {
+            if (s.type === 'extractor' && s.pos[0] === x && s.pos[1] === y) {
+                return s;
+            }
+        }
+    }
+    return null;
+}
+
+function resourceTerrainFillColor(t, rn) {
+    let color = TERRAIN_COLORS[t] || TERRAIN_COLORS.resource;
+    if (rn) {
+        const ratio = rn.reserve / rn.max_reserve;
+        if (ratio <= 0) color = '#2a1f0a';
+        else if (ratio < 0.5) color = '#5c4a1a';
+    }
+    return color;
+}
+
+function drawResourceDepletionBar(x, y, reserve, maxReserve, offsetFromBottom) {
+    if (!maxReserve) return;
+    const ratio = Math.max(0, Math.min(1, reserve / maxReserve));
+    const barW = CELL - 4;
+    const px = x * CELL;
+    const py = y * CELL;
+    const barY = py + CELL - (offsetFromBottom || 5);
+    ctx.fillStyle = '#1a1400';
+    ctx.fillRect(px + 2, barY, barW, 4);
+    ctx.fillStyle = ratio > 0.5 ? NODE_FULL : ratio > 0 ? EXTRACTOR_DEPLETED : '#3d2e0e';
+    ctx.fillRect(px + 2, barY, barW * ratio, 4);
+}
+
+function drawTerrain(tickData) {
+    const nodeReserves = {};
+    if (tickData && tickData.resource_nodes) {
+        for (const rn of tickData.resource_nodes) {
+            nodeReserves[rn.pos[0] + ',' + rn.pos[1]] = rn;
+        }
+    }
+
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const t = map.terrain[y][x];
+            const isResource = isResourceTerrain(t);
+            const key = x + ',' + y;
+            const rn = nodeReserves[key];
+            const color = isResource ? resourceTerrainFillColor(t, rn) : (TERRAIN_COLORS[t] || '#1e2128');
+            ctx.fillStyle = color;
+            ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+
+            const hasExtractor = extractorAt(tickData, x, y);
+            if (isResource && !hasExtractor && RESOURCE_SPRITE.loaded) {
+                drawSpriteAt(RESOURCE_SPRITE, x, y);
+            }
+
+            ctx.strokeStyle = 'rgba(48,54,61,0.4)';
+            ctx.lineWidth = 0.5;
+            ctx.strokeRect(x * CELL, y * CELL, CELL, CELL);
+
+            if (isResource && !hasExtractor && rn) {
+                drawResourceDepletionBar(x, y, rn.reserve, rn.max_reserve, 5);
+            }
+        }
+    }
+}
+
+function drawStructure(s, playerIdx, tickData) {
+    const [x, y] = s.pos;
+    const px = x * CELL, py = y * CELL;
+    const isBuilding = s.build_progress !== null;
+    const isExtractor = s.type === 'extractor';
+    const isDepleted = isExtractor && s.node_reserve !== undefined && s.node_reserve <= 0;
+    const structKey = s.type;
+    const hasSprite = STRUCT_SPRITES[structKey] && STRUCT_SPRITES[structKey].loaded;
+    const playerColor = PLAYER_COLORS[playerIdx] || P1_COLOR;
+
+    if (hasSprite) {
+        drawSpriteAt(STRUCT_SPRITES[structKey], x, y);
+        ctx.strokeStyle = isBuilding ? playerColor : (isExtractor && !isBuilding && isDepleted ? EXTRACTOR_DEPLETED : playerColor);
+        ctx.lineWidth = isBuilding ? 2 : (isExtractor && !isBuilding ? 3 : 3);
+        if (isBuilding) ctx.setLineDash([2, 2]);
+        ctx.strokeRect(px + 0.5, py + 0.5, CELL - 1, CELL - 1);
+        ctx.setLineDash([]);
+    } else {
+        ctx.fillStyle = PLAYER_STRUCT_COLORS[playerIdx] || (playerIdx === 0 ? P1_STRUCT : P2_STRUCT);
+        ctx.fillRect(px + 1, py + 1, CELL - 2, CELL - 2);
+        if (isExtractor && !isBuilding) {
+            ctx.strokeStyle = isDepleted ? EXTRACTOR_DEPLETED : EXTRACTOR_BORDER;
+            ctx.lineWidth = 3;
+        } else {
+            ctx.strokeStyle = playerColor;
+            ctx.lineWidth = isBuilding ? 2 : 3;
+        }
+        if (isBuilding) ctx.setLineDash([2, 2]);
+        ctx.strokeRect(px + 1, py + 1, CELL - 2, CELL - 2);
+        ctx.setLineDash([]);
+        ctx.fillStyle = (isExtractor && !isBuilding) ? (isDepleted ? '#5c4a1a' : '#ffd700') : '#e6edf3';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(STRUCT_LETTERS[s.type] || '?', px + CELL / 2, py + CELL / 2);
+    }
+    if (s.hp < s.max_hp) {
+        const ratio = Math.max(0, s.hp / s.max_hp);
+        const barW = CELL - 4;
+        ctx.fillStyle = '#21262d';
+        ctx.fillRect(px + 2, py + CELL - 4, barW, 3);
+        ctx.fillStyle = ratio > 0.5 ? '#3fb950' : ratio > 0.25 ? '#d29922' : '#f85149';
+        ctx.fillRect(px + 2, py + CELL - 4, barW * ratio, 3);
+    }
+    if (isExtractor) {
+        const nodeData = (s.node_reserve !== undefined && s.node_max_reserve !== undefined)
+            ? { reserve: s.node_reserve, max_reserve: s.node_max_reserve }
+            : getResourceNodeAt(tickData, x, y);
+        if (nodeData && nodeData.max_reserve > 0) {
+            const barOffset = (s.hp < s.max_hp) ? 9 : 5;
+            drawResourceDepletionBar(x, y, nodeData.reserve, nodeData.max_reserve, barOffset);
+        }
+    }
+}
+
+function drawUnit(u, playerIdx) {
+    const [x, y] = u.pos;
+    const cx = x * CELL + CELL / 2;
+    const cy = y * CELL + CELL / 2;
+    const playerColor = PLAYER_COLORS[playerIdx] || P1_COLOR;
+    const hasSprite = typeof SPRITES !== 'undefined' && SPRITES[u.type] && SPRITES[u.type].loaded;
+
+    if (hasSprite) {
+        drawSpriteAt(SPRITES[u.type], x, y);
+        ctx.strokeStyle = playerColor;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x * CELL + 0.5, y * CELL + 0.5, CELL - 1, CELL - 1);
+    } else {
+        const r = CELL / 2 - 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = playerColor;
+        ctx.fill();
+        ctx.fillStyle = '#0d1117';
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(UNIT_LETTERS[u.type] || '?', cx, cy);
+    }
+    if (u.hp < u.max_hp) {
+        const ratio = Math.max(0, u.hp / u.max_hp);
+        const barW = CELL - 4;
+        const px = x * CELL, py = y * CELL;
+        ctx.fillStyle = '#21262d';
+        ctx.fillRect(px + 2, py, barW, 3);
+        ctx.fillStyle = ratio > 0.5 ? '#3fb950' : ratio > 0.25 ? '#d29922' : '#f85149';
+        ctx.fillRect(px + 2, py, barW * ratio, 3);
+    }
+    if (u.carrying > 0) {
+        ctx.fillStyle = '#d29922';
+        ctx.font = 'bold 8px monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(String(u.carrying), x * CELL + CELL - 2, y * CELL + CELL - 1);
+    }
+    // Attack cooldown overlay: only show when unit is on cooldown.
+    if (u.attack_cd && u.attack_cd > 0) {
+        const px = x * CELL, py = y * CELL;
+        ctx.save();
+        ctx.font = 'bold 9px monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        // Dark badge background for readability on sprites.
+        const label = String(u.attack_cd);
+        const padX = 2, padY = 1;
+        const w = ctx.measureText(label).width + padX * 2;
+        const h = 11;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(px + 1, py + 1, w, h);
+        ctx.fillStyle = '#f85149';
+        ctx.fillText(label, px + 1 + padX, py + 1 + padY);
+        ctx.restore();
+    }
+}
+
+function drawOrbitalStrike(s) {
+    const [x, y] = s.pos;
+    const phase = (Date.now() / 200) % (Math.PI * 2);
+    const patchAlpha = 0.18 + 0.10 * Math.sin(phase);
+    // Light red translucent patches on each cell in the 3×3 blast zone.
+    for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+            ctx.fillStyle = `rgba(255, 64, 64, ${patchAlpha})`;
+            ctx.fillRect((x + dx) * CELL, (y + dy) * CELL, CELL, CELL);
+        }
+    }
+    // Solid red outline around the full 3×3.
+    ctx.strokeStyle = '#ff2020';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+        (x - 1) * CELL + 0.5,
+        (y - 1) * CELL + 0.5,
+        3 * CELL - 1,
+        3 * CELL - 1
+    );
+    const cx = x * CELL + CELL / 2;
+    const cy = y * CELL + CELL / 2;
+    ctx.fillStyle = '#ff2020';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(s.ticks_remaining), cx, cy);
+}
+
+function drawFogOverlay(visible, exploredSet) {
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const key = x + ',' + y;
+            if (visible.has(key)) continue;
+            if (exploredSet.has(key)) {
+                ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            } else {
+                ctx.fillStyle = 'rgba(0,0,0,0.85)';
+            }
+            ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+        }
+    }
+}
+
+const MOVE_ARROW_COLOR = 'rgba(35, 134, 54, 0.85)';
+const ATTACK_ARROW_COLOR = 'rgba(196, 48, 43, 0.85)';
+
+function cellCenter(x, y) {
+    return [x * CELL + CELL / 2, y * CELL + CELL / 2];
+}
+
+function chebDist(a, b) {
+    return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+}
+
+function arrowVisible(from, to, visible) {
+    if (!visible) return true;
+    return visible.has(from[0] + ',' + from[1]) && visible.has(to[0] + ',' + to[1]);
+}
+
+function drawArrow(from, to, color) {
+    if (from[0] === to[0] && from[1] === to[1]) return;
+    const [x1, y1] = cellCenter(from[0], from[1]);
+    const [x2, y2] = cellCenter(to[0], to[1]);
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = Math.min(7, CELL * 0.32);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(
+        x2 - headLen * Math.cos(angle - Math.PI / 6),
+        y2 - headLen * Math.sin(angle - Math.PI / 6)
+    );
+    ctx.lineTo(
+        x2 - headLen * Math.cos(angle + Math.PI / 6),
+        y2 - headLen * Math.sin(angle + Math.PI / 6)
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function buildEntityMaps(tickData) {
+    const units = new Map();
+    const structures = new Map();
+    for (const p of tickData.players) {
+        for (const u of p.units) {
+            units.set(u.id, { pos: u.pos, hp: u.hp, owner: p.id });
+        }
+        for (const s of p.structures) {
+            structures.set(s.id, { pos: s.pos, hp: s.hp, owner: p.id });
+        }
+    }
+    return { units, structures };
+}
+
+function findAttackersForTarget(tickData, targetPos, targetOwner) {
+    const attackers = [];
+    for (const p of tickData.players) {
+        if (p.id === targetOwner) continue;
+        for (const u of p.units) {
+            if (!CONFIG.unit_can_attack || !CONFIG.unit_can_attack[u.type]) continue;
+            const r = (CONFIG.unit_range && CONFIG.unit_range[u.type]) || 0;
+            const minR = (CONFIG.unit_min_range && CONFIG.unit_min_range[u.type]) || 0;
+            const d = chebDist(u.pos, targetPos);
+            if (d >= minR && d <= r) attackers.push(u.pos);
+        }
+    }
+    return attackers;
+}
+
+function inferActionsFromDiff(prev, curr) {
+    const moves = [];
+    const attacks = [];
+    const prevMaps = buildEntityMaps(prev);
+    const currMaps = buildEntityMaps(curr);
+
+    for (const [id, cu] of currMaps.units) {
+        const pu = prevMaps.units.get(id);
+        if (pu && (pu.pos[0] !== cu.pos[0] || pu.pos[1] !== cu.pos[1])) {
+            moves.push({ type: 'move', from: pu.pos, to: cu.pos });
+        }
+        if (pu && cu.hp < pu.hp) {
+            for (const from of findAttackersForTarget(curr, cu.pos, cu.owner)) {
+                attacks.push({ type: 'attack', from, to: cu.pos });
+            }
+        }
+    }
+    for (const [id, pu] of prevMaps.units) {
+        if (!currMaps.units.has(id)) {
+            for (const from of findAttackersForTarget(curr, pu.pos, pu.owner)) {
+                attacks.push({ type: 'attack', from, to: pu.pos });
+            }
+        }
+    }
+    for (const [id, cs] of currMaps.structures) {
+        const ps = prevMaps.structures.get(id);
+        if (ps && cs.hp < ps.hp) {
+            for (const from of findAttackersForTarget(curr, cs.pos, cs.owner)) {
+                attacks.push({ type: 'attack', from, to: cs.pos });
+            }
+        }
+    }
+    return { moves, attacks };
+}
+
+function normalizeTickActions(tickData, tickIdx) {
+    if (tickData.actions && tickData.actions.length > 0) {
+        const moves = [];
+        const attacks = [];
+        for (const a of tickData.actions) {
+            if (a.type === 'move') moves.push(a);
+            else if (a.type === 'attack') attacks.push(a);
+        }
+        return { moves, attacks };
+    }
+    if (tickIdx <= 0) return { moves: [], attacks: [] };
+    return inferActionsFromDiff(REPLAY.ticks[tickIdx - 1], tickData);
+}
+
+function buildTickActions() {
+    return REPLAY.ticks.map((t, i) => normalizeTickActions(t, i));
+}
+
+const TICK_ACTIONS = buildTickActions();
+
+function moveDestinationsForTick(tickIdx) {
+    /** unit/structure id -> position after movement this tick (from replay actions). */
+    const dest = new Map();
+    const tickData = REPLAY.ticks[tickIdx];
+    if (!tickData || !tickData.actions) return dest;
+    for (const a of tickData.actions) {
+        if (a.type === 'move' && a.unit_id && a.to) {
+            dest.set(a.unit_id, a.to);
+        }
+    }
+    return dest;
+}
+
+function playerColorForOwner(ownerId) {
+    return PLAYER_COLORS[playerColorIndex(ownerId) % PLAYER_COLORS.length] || P1_COLOR;
+}
+
+function resolveDeathOwner(tickIdx, deathAction) {
+    if (deathAction.owner !== undefined && deathAction.owner !== null) {
+        return deathAction.owner;
+    }
+    if (!deathAction.entity_id || tickIdx <= 0) return undefined;
+    const prev = buildEntityMaps(REPLAY.ticks[tickIdx - 1]);
+    const ent = prev.units.get(deathAction.entity_id)
+        || prev.structures.get(deathAction.entity_id);
+    return ent ? ent.owner : undefined;
+}
+
+function buildDeathEvents() {
+    const events = REPLAY.ticks.map(() => []);
+    for (let i = 0; i < REPLAY.ticks.length; i++) {
+        const tickData = REPLAY.ticks[i];
+        if (tickData.actions) {
+            for (const a of tickData.actions) {
+                if (a.type === 'death' && a.pos) {
+                    events[i].push({
+                        pos: a.pos,
+                        owner: resolveDeathOwner(i, a),
+                    });
+                }
+            }
+        }
+    }
+    // Fallback for replays recorded before death events existed.
+    for (let i = 1; i < REPLAY.ticks.length; i++) {
+        if (events[i].length > 0) continue;
+        const prev = buildEntityMaps(REPLAY.ticks[i - 1]);
+        const curr = buildEntityMaps(REPLAY.ticks[i]);
+        const moveDest = moveDestinationsForTick(i);
+        for (const [id, ent] of prev.units) {
+            if (!curr.units.has(id)) {
+                const pos = moveDest.get(id) || ent.pos;
+                events[i].push({ pos, owner: ent.owner });
+            }
+        }
+        for (const [id, ent] of prev.structures) {
+            if (!curr.structures.has(id)) {
+                events[i].push({ pos: ent.pos, owner: ent.owner });
+            }
+        }
+    }
+    return events;
+}
+
+const DEATH_EVENTS = buildDeathEvents();
+
+function drawDeathMarkers(tickIdx, visible) {
+    if (!DEATH_SPRITE.loaded) return;
+    const list = DEATH_EVENTS[tickIdx];
+    if (!list || !list.length) return;
+    for (const d of list) {
+        if (!arrowVisible(d.pos, d.pos, visible)) continue;
+        const [x, y] = d.pos;
+        drawSpriteAt(DEATH_SPRITE, x, y);
+        if (d.owner !== undefined && d.owner !== null) {
+            ctx.strokeStyle = playerColorForOwner(d.owner);
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x * CELL + 0.5, y * CELL + 0.5, CELL - 1, CELL - 1);
+        }
+    }
+}
+
+function drawActionArrows(tickIdx, visible) {
+    const actions = TICK_ACTIONS[tickIdx];
+    if (!actions) return;
+    for (const m of actions.moves) {
+        if (arrowVisible(m.from, m.to, visible)) {
+            drawArrow(m.from, m.to, MOVE_ARROW_COLOR);
+        }
+    }
+    for (const a of actions.attacks) {
+        if (arrowVisible(a.from, a.to, visible)) {
+            drawArrow(a.from, a.to, ATTACK_ARROW_COLOR);
+        }
+    }
+}
+
+function render(tickData) {
+    lastRenderedTickData = tickData;
+    drawMapOnly(tickData);
+    updateUI(tickData);
+}
+
+function drawMapOnly(tickData) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawTerrain(tickData);
+
+    const fogPlayerIdx = fogView > 0 ? fogView - 1 : -1;
+    let visible = null;
+
+    if (fogPlayerIdx >= 0 && CONFIG.unit_vision) {
+        visible = computeVisibleForPlayer(tickData, fogPlayerIdx);
+    }
+
+    for (let i = 0; i < tickData.players.length; i++) {
+        for (const u of tickData.players[i].units) {
+            if (visible) {
+                const key = u.pos[0] + ',' + u.pos[1];
+                if (!visible.has(key)) continue;
+            }
+            drawUnit(u, i);
+        }
+    }
+    for (let i = 0; i < tickData.players.length; i++) {
+        for (const s of tickData.players[i].structures) {
+            if (visible) {
+                const key = s.pos[0] + ',' + s.pos[1];
+                if (!visible.has(key)) continue;
+            }
+            drawStructure(s, i, tickData);
+        }
+    }
+    drawDeathMarkers(currentTick, visible);
+    for (const s of tickData.orbital_strikes) {
+        if (visible) {
+            const key = s.pos[0] + ',' + s.pos[1];
+            if (!visible.has(key)) {
+                if (TEAM_MODE && TEAMS) {
+                    const viewTeam = TEAMS[fogPlayerIdx] || [];
+                    if (!viewTeam.includes(s.owner)) continue;
+                } else if (s.owner !== fogView) continue;
+            }
+        }
+        drawOrbitalStrike(s);
+    }
+
+    if (visible) {
+        drawFogOverlay(visible, explored[fogPlayerIdx]);
+    }
+
+    drawActionArrows(currentTick, visible);
+    drawMapHighlights(tickData);
+}
+
+// =========================================================================
+// UI helpers
+// =========================================================================
+function unitDetailWithOrders(units) {
+    const byType = {};
+    for (const u of units) {
+        if (!byType[u.type]) byType[u.type] = { total: 0, orders: {} };
+        byType[u.type].total++;
+        const act = (u.order && u.order.action) || 'idle';
+        byType[u.type].orders[act] = (byType[u.type].orders[act] || 0) + 1;
+    }
+    const parts = [];
+    for (const [type, info] of Object.entries(byType)) {
+        const label = type.replace('_', ' ');
+        const orderParts = Object.entries(info.orders)
+            .map(([a, c]) => `${c} ${a}`)
+            .join(', ');
+        parts.push(`<span>${info.total}x ${label} (${orderParts})</span>`);
+    }
+    return parts.join(' ') || '\u2014';
+}
+
+function workerCategory(w) {
+    const act = w.order ? w.order.action : null;
+    if (act === 'harvest') return w.order.returning ? 'returning' : 'toExt';
+    if (act === 'build' || act === 'repair') return 'building';
+    return 'idle';
+}
+
+function workersInCategory(workers, category) {
+    if (category === 'all') return workers;
+    if (category === 'carrying') return workers.filter(w => w.carrying > 0);
+    return workers.filter(w => workerCategory(w) === category);
+}
+
+function workerGroupHighlights(workers, tickData, category) {
+    const h = emptyHighlights();
+    for (const w of workersInCategory(workers, category)) {
+        h.unitIds.add(w.id);
+        const act = w.order ? w.order.action : null;
+        if (act === 'harvest' && w.order.extractor_id) {
+            addEntityHighlight(h, tickData, w.order.extractor_id);
+        }
+        if (act === 'repair' && w.order.target_id) {
+            addEntityHighlight(h, tickData, w.order.target_id);
+        }
+        if (act === 'build' && w.order.position) {
+            addCellHighlight(h, w.order.position[0], w.order.position[1]);
+        }
+    }
+    return h;
+}
+
+function workerSummaryChip(label, tip, workers, tickData, category) {
+    const h = workerGroupHighlights(workers, tickData, category);
+    return `<span ${hoverableAttrs(tip, h)}>${label}</span>`;
+}
+
+function workerDetail(units, tickData) {
+    const workers = units.filter(u => u.type === 'worker');
+    if (workers.length === 0) return '';
+    let toExt = 0, returning = 0, building = 0, idle = 0, carrying = 0;
+    const lines = [];
+    for (const w of workers) {
+        const act = w.order ? w.order.action : null;
+        const cat = workerCategory(w);
+        if (cat === 'toExt') toExt++;
+        else if (cat === 'returning') returning++;
+        else if (cat === 'building') building++;
+        else idle++;
+        if (w.carrying) carrying += w.carrying;
+        if (w.carrying > 0 || act === 'harvest') {
+            let leg = 'idle';
+            let legFull = 'idle';
+            if (act === 'harvest') {
+                leg = w.order.returning ? 'ret' : 'ext';
+                const extRef = w.order.extractor_id ? formatEntityRef(tickData, w.order.extractor_id) : '?';
+                legFull = w.order.returning ? `returning from ${extRef}` : `to ${extRef}`;
+            } else if (act === 'build' || act === 'repair') {
+                leg = 'bld';
+                if (act === 'repair' && w.order.target_id) {
+                    legFull = `repair ${formatEntityRef(tickData, w.order.target_id)}`;
+                } else if (act === 'build' && w.order.structure_type) {
+                    const pos = w.order.position ? `(${w.order.position[0]},${w.order.position[1]})` : '?';
+                    legFull = `build ${w.order.structure_type} at ${pos}`;
+                } else {
+                    legFull = act;
+                }
+            }
+            const carry = w.carrying > 0 ? ` c${w.carrying}` : '';
+            const carryFull = w.carrying > 0 ? ` carrying:${w.carrying}` : '';
+            const short = `${w.id.slice(0, 4)} @${w.pos[0]},${w.pos[1]} ${leg}${carry}`;
+            const full = `${formatEntityRef(tickData, w.id)} @(${w.pos[0]},${w.pos[1]}) ${legFull}${carryFull}`;
+            const h = workerGroupHighlights([w], tickData, 'all');
+            lines.push(`<div ${hoverableAttrs(full, h)}>${short}</div>`);
+        }
+    }
+    const carryingWorkers = workersInCategory(workers, 'carrying').length;
+    const parts = [
+        workerSummaryChip(`W${workers.length}`, `${workers.length} workers`, workers, tickData, 'all'),
+    ];
+    if (toExt) {
+        parts.push(workerSummaryChip(
+            `ext${toExt}`, `${toExt} worker(s) heading to extractor`, workers, tickData, 'toExt'));
+    }
+    if (returning) {
+        parts.push(workerSummaryChip(
+            `ret${returning}`, `${returning} worker(s) returning with minerals`, workers, tickData, 'returning'));
+    }
+    if (building) {
+        parts.push(workerSummaryChip(
+            `bld${building}`, `${building} worker(s) building or repairing`, workers, tickData, 'building'));
+    }
+    if (idle) {
+        parts.push(workerSummaryChip(
+            `idle${idle}`, `${idle} idle worker(s)`, workers, tickData, 'idle'));
+    }
+    if (carrying > 0) {
+        parts.push(workerSummaryChip(
+            `load${carrying}`,
+            `${carrying} minerals carried (${carryingWorkers} worker(s))`,
+            workers, tickData, 'carrying'));
+    }
+    return `<div class="worker-summary" style="color:#8b949e;font-size:11px;margin-top:4px;">${parts.join(' ')}</div>`
+        + (lines.length ? lines.join('') : '');
+}
+
+function formatProductionQueues(player) {
+    const queues = [];
+    for (const s of player.structures) {
+        if (s.production_queue && s.production_queue.length > 0) {
+            for (const item of s.production_queue) {
+                queues.push(`<div class="pq-item"><span class="pq-type">${item.type}</span><span class="pq-time">${item.ticks_remaining}t</span></div>`);
+            }
+        }
+        if (s.cooldown && s.cooldown > 0) {
+            queues.push(`<div class="pq-item"><span class="pq-type">strike cd</span><span class="pq-time">${s.cooldown}t</span></div>`);
+        }
+    }
+    return queues.length ? queues.join('') : '';
+}
+
+function formatExtractors(player, tickData) {
+    const extractors = player.structures.filter(s => s.type === 'extractor');
+    if (extractors.length === 0) return '';
+    return extractors.map(e => {
+        const h = emptyHighlights();
+        h.structIds.add(e.id);
+        if (e.build_progress !== null) {
+            const tip = `extractor ${e.id} building @(${e.pos[0]},${e.pos[1]})`;
+            return `<div ${hoverableAttrs(tip, h)}>E@${e.pos[0]},${e.pos[1]} bld</div>`;
+        }
+        const reserve = e.node_reserve !== undefined ? e.node_reserve : '?';
+        const maxRes = e.node_max_reserve || '?';
+        const depleted = (e.node_reserve !== undefined && e.node_reserve <= 0);
+        const color = depleted ? '#5c4a1a' : '#d29922';
+        const tip = `extractor ${e.id} @(${e.pos[0]},${e.pos[1]}) reserve ${reserve}/${maxRes}`;
+        return `<div ${hoverableAttrs(tip, h)} style="color:${color};">E@${e.pos[0]},${e.pos[1]} ${reserve}/${maxRes}</div>`;
+    }).join('');
+}
+
+function formatStructuresList(player, playerIdx, tickData) {
+    if (player.structures.length === 0) return '';
+    return player.structures.map((s, idx) => {
+        const id = `struct-${playerIdx}-${idx}`;
+        const typeName = s.type.replace('_', ' ');
+        const hpPct = Math.round(s.hp / s.max_hp * 100);
+        const hpColor = hpPct > 60 ? '#3fb950' : hpPct > 30 ? '#d29922' : '#f85149';
+        const building = s.build_progress !== null ? ' (building)' : '';
+        const h = emptyHighlights();
+        h.structIds.add(s.id);
+        let tip = `${typeName} ${s.id} @(${s.pos[0]},${s.pos[1]}) HP ${s.hp}/${s.max_hp}`;
+        if (s.build_progress !== null) tip += ` building ${s.hp}/${s.max_hp} HP (${s.build_progress}t left)`;
+        const header = `<div class="struct-item hoverable" ${hoverableDataAttrs(tip, h)} onclick="toggleStructDetail('${id}')">${typeName} (${s.pos[0]},${s.pos[1]})${building} <span style="color:${hpColor};">${s.hp}/${s.max_hp}</span></div>`;
+        let details = [];
+        details.push(`<div><span class="sd-label">ID:</span> <span class="sd-value">${s.id}</span></div>`);
+        details.push(`<div><span class="sd-label">Type:</span> <span class="sd-value">${typeName}</span></div>`);
+        details.push(`<div><span class="sd-label">Position:</span> <span class="sd-value">(${s.pos[0]}, ${s.pos[1]})</span></div>`);
+        details.push(`<div><span class="sd-label">HP:</span> <span class="sd-value" style="color:${hpColor};">${s.hp} / ${s.max_hp} (${hpPct}%)</span></div>`);
+        if (s.build_progress !== null) {
+            details.push(`<div><span class="sd-label">Construction:</span> <span class="sd-value">${s.hp} / ${s.max_hp} HP (${s.build_progress}t remaining)</span></div>`);
+        }
+        if (s.type === 'extractor' && s.node_reserve !== undefined) {
+            details.push(`<div><span class="sd-label">Node reserve:</span> <span class="sd-value" style="color:#d29922;">${s.node_reserve} / ${s.node_max_reserve}</span></div>`);
+        }
+        if (s.production_queue && s.production_queue.length > 0) {
+            const qStr = s.production_queue.map(q => `${q.type} (${q.ticks_remaining}t)`).join(', ');
+            details.push(`<div><span class="sd-label">Queue:</span> <span class="sd-value">${qStr}</span></div>`);
+        }
+        if (s.rally_point) {
+            details.push(`<div><span class="sd-label">Rally:</span> <span class="sd-value">(${s.rally_point[0]}, ${s.rally_point[1]})</span></div>`);
+        }
+        if (s.cooldown && s.cooldown > 0) {
+            details.push(`<div><span class="sd-label">Cooldown:</span> <span class="sd-value">${s.cooldown}t</span></div>`);
+        }
+        return header + `<div class="struct-detail" id="${id}">${details.join('')}</div>`;
+    }).join('');
+}
+
+// Track which struct details are open
+const openStructDetails = new Set();
+function toggleStructDetail(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (openStructDetails.has(id)) {
+        openStructDetails.delete(id);
+        el.classList.remove('open');
+    } else {
+        openStructDetails.add(id);
+        el.classList.add('open');
+    }
+}
+
+// =========================================================================
+// Orders & alerts panels
+// =========================================================================
+const ALERT_TAGS = {
+    units_under_attack: 'ATK',
+    structure_under_attack: 'S-ATK',
+    unit_lost: '-U',
+    structure_lost: '-S',
+    unit_destroyed: '+U',
+    structure_destroyed: '+S',
+    enemy_killed: '+U',
+    enemy_structure_destroyed: '+S',
+    construction_complete: 'BUILT',
+    production_complete: 'PROD',
+    research_complete: 'R&D',
+    enemy_spotted: 'SPOT',
+    enemy_structure_spotted: 'S-SPOT',
+    orbital_strike_detected: 'ORBITAL_STRIKE',
+    orbital_strike_impact: 'ORBITAL_STRIKE',
+    expansion_under_threat: 'THRT',
+    order_failed: 'FAIL',
+    attack_target_unreachable: 'NO-RNG',
+    resource_depleted: 'DEP',
+};
+
+const ALERT_DESCRIPTIONS = {
+    units_under_attack: 'Friendly units are taking damage.',
+    structure_under_attack: 'A friendly structure is taking damage.',
+    unit_lost: 'A unit was destroyed (owner in alert).',
+    structure_lost: 'A structure was destroyed (legacy owner alert).',
+    unit_destroyed: 'A visible unit was destroyed (legacy).',
+    structure_destroyed: 'A structure was destroyed (owner in alert).',
+    enemy_killed: 'An enemy unit was destroyed (legacy).',
+    enemy_structure_destroyed: 'An enemy structure was destroyed (legacy).',
+    construction_complete: 'Construction finished.',
+    production_complete: 'Unit production finished.',
+    research_complete: 'Research completed.',
+    enemy_spotted: 'Enemy units spotted.',
+    enemy_structure_spotted: 'Enemy structure spotted.',
+    expansion_under_threat: 'Expansion site is threatened.',
+    order_failed: 'Order rejected by the engine.',
+    attack_target_unreachable: 'Attack target out of range.',
+    resource_depleted: 'Resource node depleted.',
+};
+
+function formatAlertCompact(playerIdx, alert, tickData) {
+    const tag = ALERT_TAGS[alert.type] || alert.type.slice(0, 6).toUpperCase();
+    const pos = alert.pos ? `@${alert.pos[0]},${alert.pos[1]}` : '';
+    const pid = PLAYER_IDS[playerIdx];
+    const isOrderFailed = alert.type === 'order_failed';
+    const tip = buildAlertTip(playerIdx, alert, tickData);
+    const h = buildAlertHighlights(playerIdx, alert, tickData);
+    const errStyle = isOrderFailed ? ` style="color:${ORDER_ERROR_COLOR}"` : '';
+    const rowCls = isOrderFailed ? ' alert-order-failed' : '';
+    return `<div class="alert-line hoverable${rowCls}" ${hoverableDataAttrs(tip, h)}>${playerPidHoverHtml(pid)} <span class="alert-tag"${errStyle}>${tag}</span><span class="alert-pos"${errStyle}>${pos}</span></div>`;
+}
+
+function posInMessage(pos, message) {
+    if (!pos || pos.length < 2 || !message) return false;
+    const compact = message.replace(/ /g, '');
+    return compact.includes(`(${pos[0]},${pos[1]})`);
+}
+
+function idToken(value) {
+    if (value == null) return '';
+    if (typeof value === 'string') return value;
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+    if (Array.isArray(value)) {
+        for (const item of value) {
+            const token = idToken(item);
+            if (token) return token;
+        }
+        return '';
+    }
+    return String(value);
+}
+
+function orderMatchesFailure(raw, message) {
+    if (!message) return false;
+    const msgL = message.toLowerCase();
+    const action = raw && raw.action;
+    if (!action) return msgL.includes('missing action');
+
+    const act = String(action);
+    const actL = act.toLowerCase();
+
+    if (msgL.includes(`unrecognized action '${actL}'`)) return true;
+    if (msgL.includes(`${actL} order failed — malformed`)) return true;
+    if (msgL.includes(`${actL} overrides earlier order`)) return true;
+
+    if (actL === 'move') {
+        if (!msgL.includes('move')) return false;
+        return raw.target ? posInMessage(raw.target, message) : msgL.includes('failed');
+    }
+    if (actL === 'attack') {
+        if (!msgL.includes('attack')) return false;
+        const tid = idToken(raw.target_id);
+        return tid ? message.includes(tid) : msgL.includes('failed');
+    }
+    if (actL === 'hold') return msgL.includes('hold') && msgL.includes('failed');
+    if (actL === 'build') {
+        const st = idToken(raw.structure_type);
+        if (st && !msgL.includes(st.replace(/_/g, ' ')) && !msgL.includes(st)) return false;
+        if (raw.position && !posInMessage(raw.position, message)) return false;
+        return msgL.includes('build') && msgL.includes('failed');
+    }
+    if (actL === 'produce') {
+        const ut = idToken(raw.unit_type);
+        const sid = idToken(raw.structure_id);
+        if (ut && !msgL.includes(ut.replace(/_/g, ' ')) && !msgL.includes(ut)) return false;
+        if (sid && !message.includes(sid)) return false;
+        return msgL.includes('produce') && msgL.includes('failed');
+    }
+    if (actL === 'research') {
+        const up = idToken(raw.upgrade);
+        const sid = idToken(raw.structure_id);
+        if (up && !msgL.includes(up.replace(/_/g, ' ')) && !msgL.includes(up)) return false;
+        if (sid && !message.includes(sid)) return false;
+        return msgL.includes('research') && msgL.includes('failed');
+    }
+    if (actL === 'group') {
+        const name = idToken(raw.name);
+        if (name && !message.includes(name)) return false;
+        return msgL.includes('group') && msgL.includes('failed');
+    }
+    if (actL === 'launch_strike') return msgL.includes('launch_strike') && msgL.includes('failed');
+    if (actL === 'cancel') {
+        const sid = idToken(raw.structure_id);
+        if (sid && !message.includes(sid)) return false;
+        return msgL.includes('cancel') && msgL.includes('failed');
+    }
+    if (actL === 'set_rally') {
+        const sid = idToken(raw.structure_id);
+        if (sid && !message.includes(sid)) return false;
+        return msgL.includes('set_rally') && msgL.includes('failed');
+    }
+    if (actL === 'harvest') {
+        const eid = idToken(raw.extractor_id);
+        if (eid && !message.includes(eid)) return false;
+        return msgL.includes('harvest') && msgL.includes('failed');
+    }
+    if (actL === 'repair') {
+        const tid = idToken(raw.target_id);
+        if (tid && !message.includes(tid)) return false;
+        return msgL.includes('repair') && msgL.includes('failed');
+    }
+    return msgL.includes(actL) && msgL.includes('failed');
+}
+
+function assignOrderFailures(rawOrders, failureMessages) {
+    const result = [];
+    let fi = 0;
+    for (const raw of rawOrders) {
+        if (fi < failureMessages.length && orderMatchesFailure(raw, failureMessages[fi])) {
+            result.push(failureMessages[fi]);
+            fi += 1;
+        } else {
+            result.push(null);
+        }
+    }
+    return result;
+}
+
+function orderFailureListForPlayer(pid, tickData) {
+    const key = String(pid);
+    if (tickData.order_failures && tickData.order_failures[key]) {
+        return tickData.order_failures[key];
+    }
+    const orders = (tickData.orders && tickData.orders[key]) || [];
+    const pidx = tickData.players.findIndex(p => p.id === pid);
+    const alerts = pidx >= 0 ? (tickData.players[pidx].alerts || []) : [];
+    const failures = alerts
+        .filter(a => a.type === 'order_failed' || a.type === 'repair_stalled_no_resources')
+        .map(a => a.msg);
+    return assignOrderFailures(orders, failures);
+}
+
+function orderFullText(raw, tickData) {
+    if (!raw || !raw.action) return '???';
+    const a = raw.action;
+    let desc = a;
+    if (a === 'move' && raw.target) desc = `move \u2192 (${raw.target[0]},${raw.target[1]})`;
+    else if (a === 'attack' && raw.target_id) desc = `attack ${formatEntityRef(tickData, raw.target_id)}`;
+    else if (a === 'attack_move' && raw.target) desc = `attack-move \u2192 (${raw.target[0]},${raw.target[1]})`;
+    else if (a === 'build' && raw.structure_type) {
+        desc = `build ${raw.structure_type} at (${raw.position ? raw.position[0]+','+raw.position[1] : '?'})`;
+    }
+    else if (a === 'produce' && raw.unit_type) {
+        const lab = raw.structure_id ? formatEntityRef(tickData, raw.structure_id) : '?';
+        desc = `produce ${raw.unit_type} at ${lab}`;
+    }
+    else if (a === 'harvest') {
+        const ext = formatEntityRef(tickData, raw.extractor_id);
+        desc = raw.returning ? `harvest return from ${ext}` : `harvest to ${ext}`;
+    }
+    else if (a === 'research' && raw.upgrade) {
+        const lab = raw.structure_id ? formatEntityRef(tickData, raw.structure_id) : '?';
+        desc = `research ${raw.upgrade} at ${lab}`;
+    }
+    else if (a === 'set_rally' && raw.position) {
+        const lab = raw.structure_id ? formatEntityRef(tickData, raw.structure_id) : '?';
+        desc = `set rally at (${raw.position[0]},${raw.position[1]}) for ${lab}`;
+    }
+    else if (a === 'hold') desc = 'hold';
+    else if (a === 'repair') {
+        desc = `repair ${formatEntityRef(tickData, raw.target_id)}`;
+    }
+    else if (a === 'group' && raw.group_name) {
+        desc = `group "${raw.group_name}"`;
+    }
+    else if ((a === 'launch_strike' || a === 'orbital_strike') && raw.target) {
+        const lab = raw.structure_id ? formatEntityRef(tickData, raw.structure_id) : '?';
+        desc = `launch_strike from ${lab} at (${raw.target[0]},${raw.target[1]})`;
+    }
+    else if (a === 'cancel') {
+        desc = `cancel ${formatEntityRef(tickData, raw.structure_id)}`;
+    }
+    else if (a === 'cancel_production') desc = 'cancel production';
+    if (raw.unit_ids && raw.unit_ids.length > 0) {
+        desc = `[${formatEntityRefs(tickData, raw.unit_ids)}] ${desc}`;
+    } else if (raw.worker_ids && raw.worker_ids.length > 0) {
+        desc = `[${formatEntityRefs(tickData, raw.worker_ids)}] ${desc}`;
+    }
+    return desc;
+}
+
+function orderHighlights(raw, tickData) {
+    const h = emptyHighlights();
+    if (!raw || !tickData) return h;
+    if (raw.unit_ids) raw.unit_ids.forEach(id => h.unitIds.add(id));
+    if (raw.worker_ids) raw.worker_ids.forEach(id => h.unitIds.add(id));
+    if (raw.worker_id) h.unitIds.add(raw.worker_id);
+    if (raw.action === 'attack' && raw.target_id) addEntityHighlight(h, tickData, raw.target_id);
+    if (raw.action === 'repair' && raw.target_id) addEntityHighlight(h, tickData, raw.target_id);
+    if (raw.action === 'harvest' && raw.extractor_id) addEntityHighlight(h, tickData, raw.extractor_id);
+    if (raw.structure_id) addEntityHighlight(h, tickData, raw.structure_id);
+    if (raw.action === 'move' && raw.target) addCellHighlight(h, raw.target[0], raw.target[1]);
+    if (raw.action === 'attack_move' && raw.target) addCellHighlight(h, raw.target[0], raw.target[1]);
+    if (raw.action === 'build' && raw.position) addCellHighlight(h, raw.position[0], raw.position[1]);
+    if (raw.action === 'orbital_strike' && raw.target) addCellHighlight(h, raw.target[0], raw.target[1]);
+    return h;
+}
+
+function parsePositionsFromMessage(msg) {
+    const positions = [];
+    if (!msg) return positions;
+    const re = /\((\d+),\s*(\d+)\)/g;
+    let m;
+    while ((m = re.exec(msg)) !== null) {
+        positions.push([parseInt(m[1], 10), parseInt(m[2], 10)]);
+    }
+    return positions;
+}
+
+function findFailedOrderForAlert(playerIdx, alert, tickData) {
+    if (alert.type !== 'order_failed' || !tickData.orders) return null;
+    const pid = tickData.players[playerIdx].id;
+    const orders = tickData.orders[String(pid)] || [];
+    const failures = orderFailureListForPlayer(pid, tickData);
+    for (let i = 0; i < orders.length; i++) {
+        if (failures[i] && failures[i] === alert.msg) {
+            return { raw: orders[i], failure: failures[i] };
+        }
+        if (orderMatchesFailure(orders[i], alert.msg)) {
+            return { raw: orders[i], failure: failures[i] || alert.msg };
+        }
+    }
+    return null;
+}
+
+function buildAlertHighlights(playerIdx, alert, tickData) {
+    const h = emptyHighlights();
+    if (alert.pos) {
+        addCellHighlight(h, alert.pos[0], alert.pos[1]);
+        highlightEntitiesAtPos(h, tickData, alert.pos[0], alert.pos[1]);
+    }
+    const failed = findFailedOrderForAlert(playerIdx, alert, tickData);
+    if (failed) {
+        const oh = orderHighlights(failed.raw, tickData);
+        oh.unitIds.forEach(id => h.unitIds.add(id));
+        oh.structIds.forEach(id => h.structIds.add(id));
+        oh.cells.forEach(c => h.cells.add(c));
+    }
+    for (const [x, y] of parsePositionsFromMessage(alert.msg)) {
+        if (!alert.pos || alert.pos[0] !== x || alert.pos[1] !== y) {
+            addCellHighlight(h, x, y);
+            highlightEntitiesAtPos(h, tickData, x, y);
+        }
+    }
+    return h;
+}
+
+function buildAlertTip(playerIdx, alert, tickData) {
+    const who = playerIndexName(playerIdx);
+    // Orbital countdown alerts: show only the engine message text.
+    if (alert.type === 'orbital_strike_detected' && alert.msg) {
+        return `${who}: ${alert.msg}`;
+    }
+    const label = ALERT_DESCRIPTIONS[alert.type] || alert.type.replace(/_/g, ' ');
+    const lines = [`${who}: ${label}`, alert.msg || ''];
+    const failed = findFailedOrderForAlert(playerIdx, alert, tickData);
+    if (failed) {
+        lines.push('', `Order: ${orderFullText(failed.raw, tickData)}`);
+    } else if (alert.pos) {
+        lines.push(`Location: (${alert.pos[0]}, ${alert.pos[1]})`);
+    }
+    return lines.filter(line => line !== '').join('\n');
+}
+
+function orderCompactHtml(raw) {
+    if (!raw || !raw.action) return '<span class="order-other">???</span>';
+    const a = raw.action;
+    let cls = 'order-other';
+    if (a === 'move') cls = 'order-move';
+    else if (a === 'attack' || a === 'attack_move') cls = 'order-attack';
+    else if (a === 'build') cls = 'order-build';
+    else if (a === 'produce') cls = 'order-produce';
+    else if (a === 'harvest') cls = 'order-harvest';
+    else if (a === 'research') cls = 'order-research';
+
+    let desc = a;
+    if (a === 'move' && raw.target) desc = `\u2192(${raw.target[0]},${raw.target[1]})`;
+    else if (a === 'attack' && raw.target_id) desc = `atk ${raw.target_id.slice(0,6)}`;
+    else if (a === 'attack_move' && raw.target) desc = `a\u2192(${raw.target[0]},${raw.target[1]})`;
+    else if (a === 'build' && raw.structure_type) desc = `bld ${raw.structure_type.slice(0,4)} @${raw.position ? raw.position[0]+','+raw.position[1] : '?'}`;
+    else if (a === 'produce' && raw.unit_type) desc = `prd ${raw.unit_type.slice(0,6)}`;
+    else if (a === 'harvest') {
+        const ext = raw.extractor_id ? raw.extractor_id.slice(0, 6) : '?';
+        desc = raw.returning ? `ret ${ext}` : `ext ${ext}`;
+    }
+    else if (a === 'research' && raw.upgrade) desc = `R&D ${raw.upgrade.slice(0,6)}`;
+    else if (a === 'set_rally' && raw.position) desc = `rly (${raw.position[0]},${raw.position[1]})`;
+    else if (a === 'hold') desc = 'hold';
+    else if (a === 'repair') desc = `rpr ${(raw.target_id||'').slice(0,6)}`;
+    else if (a === 'orbital_strike') desc = `orb ${raw.target ? raw.target[0]+','+raw.target[1] : '?'}`;
+    else if (a === 'cancel_production') desc = 'cncl';
+
+    if (raw.unit_ids && raw.unit_ids.length > 0) {
+        const ids = raw.unit_ids.length <= 2
+            ? raw.unit_ids.map(id => id.slice(0,4)).join(',')
+            : raw.unit_ids.slice(0,2).map(id => id.slice(0,4)).join(',') + '+' + (raw.unit_ids.length - 2);
+        desc = `[${ids}] ${desc}`;
+    }
+    return `<span class="${cls}">${desc}</span>`;
+}
+
+function formatOrderLine(raw, tickData, failureMsg) {
+    const orderText = orderFullText(raw, tickData);
+    const tip = failureMsg ? `${failureMsg}\n\n${orderText}` : orderText;
+    const h = orderHighlights(raw, tickData);
+    const failedCls = failureMsg ? ' order-failed' : '';
+    return `<div class="order-line hoverable${failedCls}" ${hoverableDataAttrs(tip, h)}>${orderCompactHtml(raw)}</div>`;
+}
+
+function renderPlayerOrders(pid, tickData) {
+    if (!tickData.orders) return '<div class="no-data">—</div>';
+    const orders = tickData.orders[String(pid)] || [];
+    if (!orders.length) return '<div class="no-data">—</div>';
+    const failures = orderFailureListForPlayer(pid, tickData);
+    return orders.map((o, i) => formatOrderLine(o, tickData, failures[i] || null)).join('');
+}
+
+function updateAlertsPanel(tickData) {
+    const el = document.getElementById('alerts-content');
+    const lines = [];
+    for (let i = 0; i < tickData.players.length; i++) {
+        const p = tickData.players[i];
+        if (p.alerts) {
+            for (const a of p.alerts) lines.push(formatAlertCompact(i, a, tickData));
+        }
+    }
+    el.innerHTML = lines.length ? lines.join('') : '<div class="no-data">—</div>';
+    document.getElementById('alerts-count').textContent = lines.length ? `(${lines.length})` : '';
+}
+
+// =========================================================================
+// Main UI update
+// =========================================================================
+function updateUI(tickData) {
+    for (let i = 0; i < NUM_PLAYERS; i++) {
+        const pid = i + 1;
+        const p = tickData.players[i];
+        document.getElementById(`p${pid}-res`).textContent = p.resources;
+        document.getElementById(`p${pid}-income`).textContent = (p.income || 0);
+        document.getElementById(`p${pid}-units`).textContent = p.units.length;
+        document.getElementById(`p${pid}-structs`).textContent = p.structures.length;
+        document.getElementById(`p${pid}-detail`).innerHTML = unitDetailWithOrders(p.units) + workerDetail(p.units, tickData);
+        document.getElementById(`p${pid}-structures`).innerHTML = formatStructuresList(p, i, tickData);
+        document.getElementById(`p${pid}-extractors`).innerHTML = formatExtractors(p, tickData);
+        document.getElementById(`p${pid}-production`).innerHTML = formatProductionQueues(p);
+        document.getElementById(`p${pid}-upgrades`).textContent = p.upgrades.length > 0 ? p.upgrades.join(', ') : '\u2014';
+        document.getElementById(`p${pid}-orders`).innerHTML = renderPlayerOrders(pid, tickData);
+    }
+    for (const id of openStructDetails) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+    }
+
+    document.getElementById('tick-label').textContent = `Tick ${tickData.tick}`;
+    slider.value = currentTick;
+
+    updateAlertsPanel(tickData);
+    updateConversationPanels(tickData);
+
+    const banner = document.getElementById('game-over');
+    if (tickData.game_over) {
+        banner.style.display = 'block';
+        const goText = document.getElementById('go-text');
+        const goDetail = document.getElementById('go-detail');
+        if (tickData.winning_team && TEAM_MODE) {
+            goText.textContent = `Team ${tickData.winning_team} Wins!`;
+            goText.style.color = tickData.winning_team === 1 ? P1_COLOR : P2_COLOR;
+        } else if (tickData.winner) {
+            goText.textContent = `${playerDisplayName(tickData.winner)} Wins!`;
+            const wIdx = tickData.winner - 1;
+            goText.style.color = PLAYER_COLORS[wIdx] || P1_COLOR;
+        } else {
+            goText.textContent = 'Draw!';
+            goText.style.color = '#d29922';
+        }
+        goDetail.textContent = `Game ended at tick ${tickData.tick}`;
+    } else {
+        banner.style.display = 'none';
+    }
+}
+function setTick(t) {
+    const prev = currentTick;
+    currentTick = Math.max(0, Math.min(t, REPLAY.ticks.length - 1));
+
+    // Update explored for fog of war
+    if (fogView > 0 && CONFIG.unit_vision) {
+        const pi = fogView - 1;
+        if (currentTick < prev) {
+            // Scrubbed backward — rebuild from checkpoint
+            rebuildExplored(currentTick, pi);
+        } else {
+            // Forward — incremental
+            for (let i = prev + 1; i <= currentTick; i++) {
+                const vis = computeVisibleForPlayer(REPLAY.ticks[i], pi);
+                for (const cell of vis) explored[pi].add(cell);
+                if (i % CACHE_INTERVAL === 0) {
+                    exploredCache[pi][i] = new Set(explored[pi]);
+                }
+            }
+        }
+    }
+
+    render(REPLAY.ticks[currentTick]);
+}
+
+function setFogView(view) {
+    fogView = view;
+    document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+    if (view === 0) {
+        document.getElementById('btn-view-full').classList.add('active');
+    } else {
+        const btn = document.getElementById(`btn-view-g${view}`);
+        if (btn) btn.classList.add('active');
+    }
+    if (view > 0 && CONFIG.unit_vision) {
+        rebuildExplored(currentTick, view - 1);
+    }
+    render(REPLAY.ticks[currentTick]);
+}
+
+function togglePlay() {
+    playing = !playing;
+    document.getElementById('btn-play').textContent = playing ? '\u23F8' : '\u25B6';
+    document.getElementById('btn-play').classList.toggle('active', playing);
+    if (playing) startPlayback();
+    else stopPlayback();
+}
+
+function startPlayback() {
+    stopPlayback();
+    const ms = Math.max(16, Math.round(200 / speeds[speedIdx]));
+    playInterval = setInterval(() => {
+        if (currentTick >= REPLAY.ticks.length - 1) {
+            togglePlay();
+            return;
+        }
+        setTick(currentTick + 1);
+    }, ms);
+}
+
+function stopPlayback() {
+    if (playInterval) { clearInterval(playInterval); playInterval = null; }
+}
+
+function updateSpeed() {
+    document.getElementById('speed-label').textContent = speeds[speedIdx] + 'x';
+    if (playing) startPlayback();
+}
+
+// Controls
+document.getElementById('btn-play').addEventListener('click', togglePlay);
+document.getElementById('btn-prev').addEventListener('click', () => { if (playing) togglePlay(); setTick(currentTick - 1); });
+document.getElementById('btn-next').addEventListener('click', () => { if (playing) togglePlay(); setTick(currentTick + 1); });
+document.getElementById('btn-start').addEventListener('click', () => { setTick(0); });
+document.getElementById('btn-end').addEventListener('click', () => { setTick(REPLAY.ticks.length - 1); });
+document.getElementById('btn-slower').addEventListener('click', () => { speedIdx = Math.max(0, speedIdx - 1); updateSpeed(); });
+document.getElementById('btn-faster').addEventListener('click', () => { speedIdx = Math.min(speeds.length - 1, speedIdx + 1); updateSpeed(); });
+slider.addEventListener('input', (e) => { setTick(parseInt(e.target.value)); });
+
+// Hover tooltips + map highlights for abbreviated UI text
+const replayShell = document.getElementById('replay-shell');
+let currentHoverEl = null;
+replayShell.addEventListener('mouseover', (e) => {
+    const el = e.target.closest('.hoverable');
+    if (el === currentHoverEl) return;
+    currentHoverEl = el;
+    if (el) {
+        applyHoverFromElement(el);
+        showHoverTip(el, e);
+    } else {
+        clearMapHover();
+        hideHoverTip();
+    }
+});
+replayShell.addEventListener('mousemove', (e) => {
+    if (currentHoverEl) showHoverTip(currentHoverEl, e);
+});
+replayShell.addEventListener('mouseleave', () => {
+    currentHoverEl = null;
+    clearMapHover();
+    hideHoverTip();
+});
+
+// Tooltip
+const tooltip = document.getElementById('tooltip');
+canvas.addEventListener('mousemove', (e) => {
+    hideHoverTip();
+    currentHoverEl = null;
+    const rect = canvas.getBoundingClientRect();
+    const gx = Math.floor((e.clientX - rect.left) / CELL);
+    const gy = Math.floor((e.clientY - rect.top) / CELL);
+    if (gx < 0 || gx >= W || gy < 0 || gy >= H) { tooltip.style.display = 'none'; return; }
+
+    const tickData = REPLAY.ticks[currentTick];
+    let lines = [`(${gx}, ${gy}) \u2014 ${map.terrain[gy][gx].replace('_', ' ')}`];
+
+    if (tickData.resource_nodes) {
+        for (const rn of tickData.resource_nodes) {
+            if (rn.pos[0] === gx && rn.pos[1] === gy) {
+                lines.push(`Resource: ${rn.reserve}/${rn.max_reserve} (${Math.round(rn.reserve/rn.max_reserve*100)}%)`);
+            }
+        }
+    }
+
+    for (let i = 0; i < tickData.players.length; i++) {
+        for (const u of tickData.players[i].units) {
+            if (u.pos[0] === gx && u.pos[1] === gy) {
+                let line = `P${i+1} ${u.type} <span style="color:#8b949e;">[${u.id.slice(0,8)}]</span>: ${u.hp}/${u.max_hp} HP`;
+                if (u.order) {
+                    const o = u.order;
+                    let odesc = o.action;
+                    if (o.action === 'move' && o.target) odesc = `move \u2192 (${o.target[0]},${o.target[1]})`;
+                    else if (o.action === 'attack' && o.target_id) odesc = `attack ${o.target_id.slice(0,8)}`;
+                    else if (o.action === 'build' && o.structure_type) odesc = `build ${o.structure_type}` + (o.position ? ` at (${o.position[0]},${o.position[1]})` : '');
+                    else if (o.action === 'repair' && o.target_id) odesc = `repair ${o.target_id.slice(0,8)}`;
+                    else if (o.action === 'harvest') {
+                        const ext = o.extractor_id ? o.extractor_id.slice(0, 8) : '?';
+                        odesc = o.returning ? `harvest return from ${ext}` : `harvest to ${ext}`;
+                    }
+                    line += ` [${odesc}]`;
+                }
+                if (u.carrying) line += ` carrying:${u.carrying}`;
+                if (u.group) line += ` grp:${u.group}`;
+                lines.push(line);
+            }
+        }
+        for (const s of tickData.players[i].structures) {
+            if (s.pos[0] === gx && s.pos[1] === gy) {
+                let lbl = `P${i+1} ${s.type.replace('_',' ')}: ${s.hp}/${s.max_hp} HP`;
+                if (s.build_progress !== null) lbl += ` (building: ${s.hp}/${s.max_hp} HP, ${s.build_progress}t)`;
+                if (s.type === 'extractor' && s.node_reserve !== undefined)
+                    lbl += `<br>&nbsp;&nbsp;reserve: ${s.node_reserve}/${s.node_max_reserve}`;
+                if (s.production_queue && s.production_queue.length > 0)
+                    lbl += `<br>&nbsp;&nbsp;queue: ` + s.production_queue.map(q => `${q.type}(${q.ticks_remaining}t)`).join(', ');
+                if (s.rally_point) lbl += `<br>&nbsp;&nbsp;rally: (${s.rally_point[0]},${s.rally_point[1]})`;
+                if (s.cooldown) lbl += `<br>&nbsp;&nbsp;cooldown: ${s.cooldown}t`;
+                lines.push(lbl);
+            }
+        }
+    }
+
+    tooltip.innerHTML = lines.join('<br>');
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.clientX + 12) + 'px';
+    tooltip.style.top = (e.clientY + 12) + 'px';
+});
+canvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); }
+    if (e.key === 'ArrowLeft' || e.key === 'j') { e.preventDefault(); setTick(currentTick - 1); }
+    if (e.key === 'ArrowRight' || e.key === 'l') { e.preventDefault(); setTick(currentTick + 1); }
+    if (e.key === 'Home') { setTick(0); }
+    if (e.key === 'End') { setTick(REPLAY.ticks.length - 1); }
+    if (e.key === '[') { speedIdx = Math.max(0, speedIdx - 1); updateSpeed(); }
+    if (e.key === ']') { speedIdx = Math.min(speeds.length - 1, speedIdx + 1); updateSpeed(); }
+    if (e.key === '0' || e.key === 'g') { setFogView(0); }
+    if (e.key >= '1' && e.key <= '9') {
+        const v = parseInt(e.key, 10);
+        if (v <= NUM_VISION_GROUPS) setFogView(v);
+    }
+});
+
+// Initial render
+SPRITE_READY.then(() => {
+    buildLegend();
+    setTick(0);
+});
+</script>
+</body>
+</html>

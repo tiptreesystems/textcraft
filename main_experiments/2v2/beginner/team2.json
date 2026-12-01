@@ -1,0 +1,35 @@
+{
+  "id": "beginner-team2-no-chat",
+  "shared_ally_observations": false,
+  "enable_team_chat": false,
+  "players": [
+    {
+      "id": "claude-haiku-4.5-off-no-scratchpad-team2",
+      "model": "vertex_ai/claude-haiku-4-5",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "thinking": {
+          "type": "disabled"
+        }
+      }
+    },
+    {
+      "id": "deepseek-v4-flash-high-no-scratchpad-team2",
+      "model": "azure_ai/DeepSeek-V4-Flash",
+      "enable_scratchpad": false,
+      "history_window": 1,
+      "max_tokens": 10240,
+      "litellm_extras": {
+        "extra_body": {
+          "reasoning": {
+            "enabled": true
+          },
+          "reasoning_effort": "high"
+        },
+        "api_version": "2024-05-01-preview"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 332 44" width="332" height="44" role="img" aria-labelledby="title">
+    <title id="title">TextCraft</title>
+        <defs>
+            <linearGradient id="blog-wordmark-steel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f0f5fa"/><stop offset=".32" stop-color="#a9bdcf"/>
+                <stop offset=".48" stop-color="#f4f8fc"/><stop offset=".52" stop-color="#62798e"/>
+                <stop offset="1" stop-color="#b7c8d8"/>
+            </linearGradient>
+            <g id="blog-wordmark-bolt">
+                <circle r="1.6" fill="#526575" stroke="#d5e0e8" stroke-width=".5"/>
+                <path d="M-1 0H1M0-1V1" stroke="#172532" stroke-width=".6"/>
+            </g>
+            <path id="blog-wordmark-t" d="M2 0H28L30 2V8H19V30H11V8H0V2Z"/>
+        <g id="blog-wordmark-letters">
+            <use href="#blog-wordmark-t" transform="translate(2 3) scale(1.14)"/>
+            <path transform="translate(43 7)" d="M0 2L2 0H27V7H8V11H23V18H8V23H27V30H2L0 28Z"/>
+            <path transform="translate(77 7)" d="M0 0H9L15 10L21 0H30L20 15L30 30H21L15 20L9 30H0L10 15Z"/>
+            <use href="#blog-wordmark-t" transform="translate(113 7)"/>
+            <path transform="translate(150 3) scale(1.14)" d="M6 0H28V8H10L8 10V20L10 22H28V30H6L0 24V6Z"/>
+            <path transform="translate(189 7)" fill-rule="evenodd" d="M0 0H23L29 6V14L23 19L30 30H20L14 20H8V30H0ZM8 7V13H19L21 11V9L19 7Z"/>
+            <path transform="translate(225 7)" fill-rule="evenodd" d="M7 0H23L30 30H22L20 22H10L8 30H0ZM13 7L11 15H19L17 7Z"/>
+            <path transform="translate(262 7)" d="M0 0H28V7H8V12H23V19H8V30H0Z"/>
+            <use href="#blog-wordmark-t" transform="translate(296 7)"/>
+        </g>
+        </defs>
+        <!-- Offset solid faces form the extrusion; the front has a bright bevel. -->
+        <use href="#blog-wordmark-letters" transform="translate(1.5 3)" fill="#263849" stroke="#0a1018" stroke-width="1.2" stroke-linejoin="bevel"/>
+        <use href="#blog-wordmark-letters" transform="translate(.75 1.5)" fill="#52677b" stroke="#72869a" stroke-width=".7" stroke-linejoin="bevel"/>
+        <use href="#blog-wordmark-letters" fill="url(#blog-wordmark-steel)" stroke="#e4edf4" stroke-width=".7" stroke-linejoin="bevel"/>
+        <g>
+            <use href="#blog-wordmark-bolt" x="7" y="7"/><use href="#blog-wordmark-bolt" x="31" y="7"/>
+            <use href="#blog-wordmark-bolt" x="19" y="33"/><use href="#blog-wordmark-bolt" x="158" y="7"/>
+            <use href="#blog-wordmark-bolt" x="158" y="33"/><use href="#blog-wordmark-bolt" x="193" y="11"/>
+            <use href="#blog-wordmark-bolt" x="266" y="11"/>
+        </g>
+    </svg>
