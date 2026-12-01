@@ -62,4 +62,16 @@ TextCraft source code and its accompanying documentation are licensed under the
 
 ## Citation
 
-The arXiv citation for TextCraft will be added here.
+If you use TextCraft in your research, please cite [our paper](https://arxiv.org/abs/2611.41328):
+
+```bibtex
+@misc{artiles2026textcrafttextnativestrategybenchmark,
+      title={TextCraft: A Text-Native Strategy Benchmark and Training Ground for Language Models},
+      author={Alejandro H. Artiles and Amit Sinha and Martin Weiss and Anirudh Goyal and Nasim Rahaman},
+      year={2026},
+      eprint={2611.41328},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2611.41328},
+}
+```
