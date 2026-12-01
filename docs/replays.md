@@ -34,10 +34,14 @@ Reasoning and cache counts can be subsets of the input and output counts. A cost
 Open `replay.html` in a browser. The file embeds the game data, viewer, and
 sprites, so you can share it as a standalone file.
 
-The viewer opens paused at 1×. Use the tick slider or step buttons to inspect a
-turn, and the speed controls to change playback. The vision buttons switch
-between the full map and the recorded player or team perspectives. In 2v2
-replays with recorded chat, each enabled team has its own conversation panel.
+The viewer opens paused at 0.25×. Use the tick slider or step buttons to inspect
+a turn, and the speed controls to change playback. Scroll over the map to zoom,
+drag to pan, and use the reset control to return to the full map. Select a
+player or team view to inspect fog of war. For 2v2 games with recorded chat,
+the side panels have **Players** and **Chat** tabs.
+
+The replay’s `config` records the game version, build information, and balance
+settings used by the match.
 
 To regenerate `replay.html` beside an existing `replay.json` with this release's
 viewer, use this Python snippet:

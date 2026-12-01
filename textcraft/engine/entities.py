@@ -52,10 +52,14 @@ class MoveOrder(BaseModel):
 class AttackOrder(BaseModel):
     action: Literal["attack"] = "attack"
     target_id: str
+    # Pursuit knowledge belongs to the order, not the replaceable cell memory.
+    last_seen_position: Optional[Tuple[int, int]] = None
+    searching: bool = False
 
 
 class HoldOrder(BaseModel):
     action: Literal["hold"] = "hold"
+    fire: bool = True  # False: hold fire (no auto-fire while holding)
 
 
 class BuildOrder(BaseModel):
@@ -149,6 +153,7 @@ class Structure(BaseModel):
     rally_point: Optional[Tuple[int, int]] = None
     production_queue: List[ProductionItem] = Field(default_factory=list)
     cooldown: Optional[int] = None  # Weapons Lab strike cooldown
+    attack_cooldown_remaining: int = 0  # independent automatic-defense cooldown
     builder_id: Optional[str] = None  # worker currently building this
     is_dead: bool = False
 
@@ -166,6 +171,11 @@ class OrbitalStrike(BaseModel):
     # countdown (impact when the displayed value reaches 0).
     just_launched: bool = True
     impact_resolved: bool = False
+    # Scout that designates the strike (None: no designator check, e.g. hand-built test
+    # states). It is locked until impact; if it dies first the strike is cancelled.
+    designator_id: Optional[str] = None
+    designator_pos: Optional[Tuple[int, int]] = None
+    cancelled: bool = False
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +193,11 @@ class Player(BaseModel):
     units: List[Unit] = Field(default_factory=list)
     structures: List[Structure] = Field(default_factory=list)
     groups: Dict[str, List[str]] = Field(default_factory=dict)
+    # Cost reserved by accepted build orders whose foundation is not placed yet,
+    # keyed "structure_type@x,y" (one reservation per pending site).
+    build_reservations: Dict[str, int] = Field(default_factory=dict)
+    # Resources deposited at Command Centers, keyed by tick (last INCOME_WINDOW_TICKS ticks only).
+    deposits: Dict[int, int] = Field(default_factory=dict)
     memory: Dict[str, MemoryEntry] = Field(default_factory=dict)  # "x,y" key
     upgrades: Set[UpgradeType] = Field(default_factory=set)
     alerts: List[Alert] = Field(default_factory=list)
@@ -246,12 +261,14 @@ class GameState(BaseModel):
     # randomly selected attacking unit; other lethal effects credit their owner.
     kill_attributions: Dict[str, int] = Field(default_factory=dict)
     # Units that already acted (moved/repaired/attacked) in the previous tick.
-    # Used for rules that require a unit to be stationary for one full tick
-    # before another action can take effect (e.g. building progress).
+    # Retained for state consumers; construction no longer requires an extra
+    # stationary tick after arrival.
     acted_unit_ids_prev: Set[str] = Field(default_factory=set)
     game_over: bool = False
     winner: Optional[int] = None
     winning_team: Optional[int] = None
+    # Why the game ended early without a winner (e.g. "no_win_possible"); None otherwise.
+    end_reason: Optional[str] = None
     # Per team_id: whether allies share vision / explored / ally observation sections.
     # Missing keys default to True (shared).
     shared_ally_observations: Dict[int, bool] = Field(default_factory=dict)

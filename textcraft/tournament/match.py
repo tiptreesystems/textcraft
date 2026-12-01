@@ -89,6 +89,17 @@ def _display_label_for_model(model: str) -> str:
     return model
 
 
+def _hides_names(player: PlayerMatchSettings, config: MatchConfig) -> bool:
+    """Whether this seat's prompts hide model names.
+
+    An explicit seat setting (players file or tournament flag, via resolve_player_settings)
+    wins; otherwise MatchConfig.anonymous (default on) decides.
+    """
+    if "anonymous" in player.model_fields_set:
+        return player.anonymous
+    return config.anonymous
+
+
 def make_agent(
     player: PlayerMatchSettings,
     seat: int,
@@ -118,7 +129,7 @@ def make_agent(
     skill_prompt = _skill_prompt_for_player(config, seat)
 
     labels: List[str] = []
-    anonymous = bool(player.anonymous or config.anonymous)
+    anonymous = _hides_names(player, config)
     if opponent_labels is not None:
         labels = list(opponent_labels)
     elif opponent is not None and not anonymous:
@@ -156,6 +167,7 @@ def make_agent(
         map_height=map_h,
         win_condition=map_data.get("win_condition"),
         max_ticks=config.max_ticks,
+        end_when_no_win_possible=config.end_when_no_win_possible,
         player_id=seat,
         opponent_labels=labels,
         anonymous=anonymous,
@@ -267,6 +279,20 @@ def _capture_replay_tick(
             "winning_team": state.winning_team,
             "replay_errors": [error],
         }
+
+
+def _end_if_no_win_possible(state: Any, max_ticks: int) -> None:
+    """End the match as a draw once no side can lose all its Command Centers before max_ticks."""
+    from textcraft.engine.dead_game import win_still_possible
+
+    ticks_left = max_ticks - state.tick
+    if state.game_over or ticks_left <= 0:
+        return
+    if not win_still_possible(state, ticks_left):
+        state.game_over = True
+        state.winner = None
+        state.winning_team = None
+        state.end_reason = "no_win_possible"
 
 
 def _capture_replay_header(
@@ -463,6 +489,8 @@ def run_match(
         if engine.state.game_over:
             break
         _play_tick_with_metrics(tm, metrics)
+        if config.end_when_no_win_possible:
+            _end_if_no_win_possible(engine.state, config.max_ticks)
         if config.save_replay_dir:
             tick_snapshots.append(
                 _capture_replay_tick(
@@ -534,6 +562,7 @@ def run_match(
                 "llm_model_player1": p1.model,
                 "llm_model_player2": p2.model,
                 "result": result,
+                "end_reason": getattr(engine.state, "end_reason", None),
                 "seed": seed,
                 "player_relative_coordinates": player_relative,
                 "player_1_skill_md": p1_skill["skill_md"],
@@ -658,7 +687,7 @@ def run_team_match(
         ally_pid = _ally_for(pid)
         team_mode = ally_pid is not None  # solo 2v1 seat: roster table, 1v1 rules
         share_flag = share.get(team_num, True)
-        hide_names = settings.anonymous
+        hide_names = _hides_names(settings, config)
         ally_label = None if hide_names or ally_pid is None else labels.get(ally_pid)
         opp_labels: List[str] = []
         if not hide_names:
@@ -691,7 +720,7 @@ def run_team_match(
         engine,
         agents,
         player_labels=labels,
-        anonymous=any(s.anonymous for s in seats.values()) or config.anonymous,
+        anonymous=any(_hides_names(s, config) for s in seats.values()),
         team_chat_teams=team_chat_teams,
         conversation_history_window=config.conversation_history_window,
         player_conversation_history_windows={
@@ -720,6 +749,8 @@ def run_team_match(
         if engine.state.game_over:
             break
         _play_tick_with_metrics(tm, metrics)
+        if config.end_when_no_win_possible:
+            _end_if_no_win_possible(engine.state, config.max_ticks)
         if config.save_replay_dir:
             tick_snapshots.append(
                 _capture_replay_tick(
@@ -795,6 +826,7 @@ def run_team_match(
                 "team1_id": team_left_id,
                 "team2_id": team_right_id,
                 "result": result,
+                "end_reason": getattr(engine.state, "end_reason", None),
                 "seed": seed,
                 "winning_team": winning_team,
             },

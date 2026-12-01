@@ -14,16 +14,83 @@ body {
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
-    padding: 20px;
+    padding: 6px 16px 8px;
 }
-h1 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #58a6ff;
-    margin-bottom: 16px;
-    letter-spacing: 1px;
-}
+.replay-wordmark { margin: 0 0 4px; line-height: 0; }
+.replay-wordmark svg { width: 296px; max-width: 80vw; height: 38px; overflow: visible; filter: drop-shadow(0 3px 2px #000b); }
 .replay-shell { width: 100%; max-width: 1440px; }
+.panel.scoreboard {
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border: 1px solid #ffffff12;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1a222d, #121922);
+    box-shadow: 0 4px 16px #00000026, inset 0 1px 0 #ffffff05;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+.score-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.score-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 12px; }
+.score-heading .score-title { width: fit-content; max-width: 100%; }
+.score-heading .score-side:last-child .score-title { margin-left: auto; }
+.score-map.hoverable { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 240px; padding: 3px 7px; margin: 0; border: 1px solid #ffffff18; border-radius: 5px; background: #0d141e; color: #aebdcb; font-size: 11px; line-height: 16px; overflow: hidden; }
+.score-map svg { width: 14px; height: 14px; flex: 0 0 14px; color: #8da9be; }
+.score-map-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-summary { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(140px, 3fr) minmax(max-content, 1fr); align-items: start; gap: 14px; }
+.score-side:last-child { text-align: right; }
+.score-title { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; letter-spacing: .01em; }
+.score-title.team-title { display: flex; align-items: baseline; gap: 8px; }
+.score-side:last-child .team-title { justify-content: flex-end; }
+.score-members { min-width: 0; color: #8b949e; font: inherit; }
+.score-team-name { flex-shrink: 0; white-space: nowrap; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; background: #ffffff05; }
+.team-split-text { display: inline-block; background-image: var(--team-gradient); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.score-team-name.team-split-badge { border-color: transparent; background: linear-gradient(#18212c, #18212c) padding-box, var(--team-gradient) border-box; }
+.cc-track { height: 20px; position: relative; background: #0b111b; border-radius: 7px; overflow: hidden; margin: 4px 0; box-shadow: inset 0 0 0 1px #ffffff0a; }
+.cc-track.hoverable { padding: 0; margin: 3px 0; border-radius: 7px; }
+.cc-fill { height: 100%; background-color: var(--player-color); background-image: linear-gradient(90deg, #10182299, #10182244); box-shadow: inset 0 1px 0 #ffffff14; }
+.score-side:last-child .cc-fill { margin-left: auto; background-image: linear-gradient(270deg, #10182299, #10182244); }
+.cc-text { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: #f0f6fc; text-shadow: 0 1px 2px #0008; }
+.cc-player-key { color: var(--player-color); }
+.cc-eliminated .cc-value { color: #b5c2d2; }
+.cc-skull { width: 15px; height: 15px; vertical-align: top; }
+.score-assets { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.score-side:last-child .score-assets { justify-content: flex-end; }
+.upgrade-icon { display: inline-flex; align-items: center; gap: 2px; color: #687687; }
+.score-assets .upgrade-icon { border-radius: 5px; }
+.upgrade-icon.active { color: var(--player-color); background: #ffffff08; }
+.upgrade-icon.partial { color: var(--player-color); opacity: .65; }
+.upgrade-icon svg, .building-count svg { width: 18px; height: 18px; vertical-align: middle; }
+.upgrade-count { font-size: 9px; }
+.building-count { font-size: 12px; font-weight: 500; margin-left: 8px; color: #b5c2d2; }
+.comparison-bars { width: 100%; max-width: 880px; margin: 0 auto; display: grid; gap: 2px; }
+.comparison-row { position: relative; height: 15px; }
+.comparison-row.hoverable { padding: 0; margin: 0; }
+.comparison-label { position: absolute; inset: 0; display: grid; align-items: center; font-size: 11px; font-weight: 600; color: #f0f6fc; text-shadow: 0 1px 2px #0008; pointer-events: none; }
+.cc-value, .comparison-label .player-value { justify-self: center; min-width: 0; max-width: 100%; box-sizing: border-box; padding: 0 4px; height: 15px; line-height: 15px; border-radius: 4px; background: #101722d9; box-shadow: inset 0 0 0 1px #ffffff26; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.comparison-label .metric-name { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; min-width: 26px; height: 15px; border-radius: 5px; background: #0b111b66; }
+.metric-name[aria-label="Current Resources"] { color: #ffd700; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; line-height: 1; -webkit-text-stroke: 1px #8a6500; paint-order: stroke fill; text-shadow: none; }
+.metric-name svg { width: 12px; height: 12px; }
+.comparison-track { display: flex; height: 100%; border-radius: 5px; background: #0b111b; overflow: hidden; }
+.comparison-track > span { background-color: var(--metric-color); background-image: linear-gradient(180deg, #0d111740, #0d111770); box-shadow: inset 0 1px 0 #ffffff10; }
+.comparison-track > .comparison-left { box-shadow: inset -1px 0 0 #ffffff80, inset 0 1px 0 #ffffff10; }
+.comparison-zero { opacity: .3; }
+.cc-team { display: grid; gap: 1px; margin: 3px 0; border-radius: 7px; overflow: hidden; }
+.cc-team .cc-track.hoverable { height: 18px; margin: 0; border-radius: 0; }
+.comparison-label .player-key { font-size: 9px; font-weight: 600; color: var(--value-color); }
+.comparison-divider { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff38; transform: translateX(-50%); pointer-events: none; }
+.comparison-divider.team-divider { width: 2px; background: #f0f6fcbf; }
+.death-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; margin-left: 6px; background: #34292b; border: 1px solid #81565b; border-radius: 4px; color: #ffb6ae; }
+.death-tag img { width: 18px; height: 18px; image-rendering: pixelated; }
+@media (max-width: 1000px) {
+    .replay-grid { grid-template-columns: 185px minmax(0, 1fr) 185px !important; }
+    .comparison-bars { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .score-summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 14px; }
+    .score-summary > .score-side:last-child { grid-column: 2; grid-row: 1; }
+    .score-summary > .comparison-bars { grid-column: 1 / -1; grid-row: 2; }
+    .score-summary .score-assets { flex-wrap: wrap; }
+}
 .replay-grid {
     display: grid;
     grid-template-columns: 272px minmax(0, 1fr) 272px;
@@ -31,12 +98,27 @@ h1 {
     align-items: start;
 }
 .players-col {
-    max-height: calc(100vh - 100px);
+    max-height: var(--sidebar-height, calc(100dvh - 180px));
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
+.players-col > .player-card { flex: 0 0 auto; }
+.players-col.has-sidebar-tabs { height: var(--sidebar-height, calc(100dvh - 180px)); max-height: none; min-height: 0; overflow: hidden; }
+.sidebar-tabs { display: flex; flex: 0 0 auto; gap: 4px; padding: 4px; border: 1px solid #30363d; border-radius: 8px; background: #161b22; }
+.sidebar-tab { flex: 1; min-width: 0; padding: 7px 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #8b949e; font: inherit; font-size: 12px; cursor: pointer; }
+.sidebar-tab:hover:not(:disabled) { background: #21262d; color: #f0f6fc; }
+.sidebar-tab[aria-selected="true"] { background: #1f6feb26; border-color: #388bfd80; color: #c9e5ff; }
+.sidebar-tab:focus-visible { outline: 2px solid #58a6ff; outline-offset: -2px; }
+.sidebar-tab:disabled { opacity: .45; cursor: not-allowed; }
+.chat-count { display: inline-block; min-width: 17px; padding: 0 4px; margin-left: 4px; border-radius: 8px; background: #30363d; font-size: 10px; line-height: 16px; }
+.chat-count.has-messages { color: #c9e5ff; background: #1f6feb66; }
+.sidebar-pane { flex: 1; min-height: 0; }
+.sidebar-pane[hidden] { display: none; }
+.sidebar-players { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; }
+.sidebar-players > .player-card { flex: 0 0 auto; }
 .center-col {
     display: flex;
     flex-direction: column;
@@ -60,14 +142,7 @@ h1 {
 .panel-header { display: flex; justify-content: space-between; align-items: center; }
 .panel-hint { color: #484f58; font-size: 10px; text-transform: none; letter-spacing: 0; }
 .player-card { border-left: 3px solid var(--player-color, #58a6ff); }
-.player-name {
-    font-size: 12px;
-    text-transform: none;
-    letter-spacing: 0;
-    border: none;
-    padding: 0;
-    margin-bottom: 6px;
-}
+.player-card > .player-section:first-child { margin-top: 0; }
 .player-stats {
     display: flex;
     flex-wrap: wrap;
@@ -125,11 +200,12 @@ canvas {
 .transport-controls {
     display: flex;
     align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    min-height: 38px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-height: 34px;
 }
+.transport-row { display: grid; grid-template-columns: max-content minmax(130px, 1fr) max-content; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: thin; }
 .transport-controls button, .view-buttons button {
     background: #21262d;
     border: 1px solid #30363d;
@@ -141,6 +217,11 @@ canvas {
     font-size: 12px;
 }
 .transport-controls button:hover, .view-buttons button:hover { background: #30363d; }
+.transport-controls button { flex: 0 0 auto; width: 30px; height: 30px; padding: 0; }
+.transport-controls #btn-play { width: 38px; height: 34px; font-size: 18px; }
+.timeline-controls, .speed-controls { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.timeline-controls .tick-slider { flex: 1; width: 0; min-width: 40px; height: 18px; border: 6px solid #161b22; }
+.speed-controls button { width: 26px; }
 .transport-controls button.active, .view-buttons button.active {
     background: #1f6feb;
     border-color: var(--player-color, #58a6ff);
@@ -153,6 +234,8 @@ canvas {
     min-height: 28px;
 }
 .view-buttons button { font-size: 11px; padding: 3px 8px; border-color: var(--player-color, #30363d); }
+.view-buttons .team-split-badge { border-color: transparent; background: linear-gradient(#21262d, #21262d) padding-box, var(--team-gradient) border-box; }
+.view-buttons .team-split-badge.active { background: linear-gradient(#162b45, #162b45) padding-box, var(--team-gradient) border-box; }
 .team-view-box {
     display: inline-flex;
     flex-direction: column;
@@ -179,28 +262,40 @@ canvas {
 .worker-line { font-size: 10px; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hoverable { cursor: help; border-radius: 3px; padding: 1px 3px; margin: 0 -3px; }
 .hoverable:hover { background: #21262d; }
-.player-orders-section { margin-top: 8px; border-top: 1px solid #30363d; padding-top: 6px; }
-.player-orders { font-size: 10px; max-height: 100px; overflow-y: auto; }
+.player-section { margin-top: 8px; border: 1px solid #30363d; border-radius: 6px; font-size: 11px; }
+.player-section > summary { padding: 7px 8px; cursor: pointer; color: #c9d1d9; }
+.player-section .summary-label { font-weight: 600; }
+.player-section-content { padding: 4px 8px 6px; border-top: 1px solid #30363d; }
+.unit-type-group + .unit-type-group { margin-top: 8px; padding-top: 6px; border-top: 1px solid #30363d; }
+.unit-type-header { font-weight: 600; color: #c9d1d9; }
+.unit-statuses { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 3px 0; color: #8b949e; font-size: 10px; }
+.unit-row, .worker-row { font-size: 10px; line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.worker-summary { display: flex; flex-wrap: wrap; gap: 3px 7px; margin-bottom: 4px; color: #8b949e; }
 .player-orders .order-line { margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .transport-controls .sep { width: 1px; height: 22px; background: #30363d; }
-.alerts-panel {
-    flex: 0 0 88px;
-    height: 88px;
+.orders-panel, .alerts-panel {
+    flex: 0 0 auto;
     margin-top: 8px;
     background: #161b22;
     border: 1px solid #30363d;
     border-radius: 8px;
-    display: flex;
-    flex-direction: column;
     overflow: hidden;
 }
-.alerts-scroll {
-    flex: 1;
+.orders-panel[open], .alerts-panel[open] { height: 110px; }
+.orders-panel > summary, .alerts-panel > summary { display: list-item; margin: 0; padding: 6px 8px; line-height: 15px; cursor: pointer; }
+.orders-panel:not([open]) > summary, .alerts-panel:not([open]) > summary { border-bottom: 0; }
+.orders-panel > summary .panel-hint, .alerts-panel > summary .panel-hint { float: right; }
+.orders-scroll, .alerts-scroll {
+    height: 80px;
+    min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
     padding: 4px 8px 6px;
     font-size: 11px;
     line-height: 1.45;
 }
+.orders-scroll { font-size: 10px; }
 .alert-line { margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .alert-p { font-weight: 600; margin-right: 4px; }
 .player-pid { font-weight: 600; margin-right: 4px; }
@@ -224,9 +319,10 @@ canvas {
     cursor: pointer;
 }
 .tick-label {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 600;
-    min-width: 90px;
+    min-width: 64px;
+    white-space: nowrap;
     text-align: center;
 }
 .speed-label {
@@ -236,7 +332,7 @@ canvas {
     text-align: center;
 }
 .legend {
-    margin-top: 12px;
+    margin-top: 6px;
     display: flex;
     gap: 16px;
     font-size: 11px;
@@ -249,6 +345,7 @@ canvas {
     align-items: center;
     gap: 4px;
 }
+.legend-arrow { width: 32px; height: 16px; display: block; }
 .legend-swatch {
     width: 12px;
     height: 12px;
@@ -300,6 +397,117 @@ canvas {
 .canvas-wrap {
     position: relative;
 }
+/* Fixed-size viewport canvases; zoom is applied while drawing, not by CSS. */
+.map-stage {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+}
+#map { width: 100%; height: 100%; display: block; }
+.map-viewport { overflow: hidden; border-radius: 4px; user-select: none; }
+.map-viewport.is-zoomed { touch-action: none; }
+.map-viewport.is-zoomed, .map-viewport.is-zoomed #map { cursor: grab; }
+.map-viewport.is-dragging, .map-viewport.is-dragging #map { cursor: grabbing; }
+.map-zoom-layer { position: relative; }
+#btn-reset-zoom {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    color: #e6edf3;
+    background: rgba(13, 17, 23, .6);
+    border: 1px solid rgba(201, 209, 217, .45);
+    border-radius: 5px;
+    opacity: .65;
+    cursor: pointer;
+}
+#btn-reset-zoom[hidden] { display: none; }
+#btn-reset-zoom:hover, #btn-reset-zoom:focus-visible { opacity: 1; background: rgba(13, 17, 23, .9); }
+#btn-reset-zoom svg { width: 100%; height: 100%; }
+#fx {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-color: transparent;
+    pointer-events: none;
+    z-index: 10;
+}
+.strike-hud {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    pointer-events: none;
+}
+.strike-hud:empty { display: none; }
+.strike-hud.at-bottom { top: auto; bottom: 8px; }
+.strike-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    color: #ffd700;
+    background: rgba(13, 17, 23, 0.88);
+    border: 1px solid #ffd700;
+    border-radius: 4px;
+}
+.strike-row::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.75), inset 0 0 6px rgba(255, 215, 0, 0.35);
+    animation: strike-pulse var(--strike-pulse, 1s) ease-in-out var(--strike-delay, 0s) infinite;
+    pointer-events: none;
+}
+.strike-icon { animation: strike-pulse var(--strike-pulse, 1s) ease-in-out var(--strike-delay, 0s) infinite; }
+.strike-sep { color: #6e7681; }
+.strike-coord { color: #c9d1d9; }
+.strike-t { min-width: 26px; }
+.strike-pips { display: inline-flex; gap: 2px; }
+.strike-pip { width: 6px; height: 6px; background: #ffd700; }
+.strike-pip.off { background: #30363d; }
+.strike-row.impact { color: #ff7b72; border-color: #f85149; }
+.strike-row.impact::after {
+    box-shadow: 0 0 14px rgba(248, 81, 73, 0.8), inset 0 0 8px rgba(248, 81, 73, 0.4);
+    animation: strike-impact 0.9s ease-out 1 forwards;
+}
+.strike-row.impact .strike-icon { animation: none; }
+.strike-row.cancelled { color: #8b949e; border-color: #6e7681; text-decoration: line-through; }
+.strike-row.cancelled::after { box-shadow: none; animation: none; }
+.strike-row.cancelled .strike-icon { animation: none; }
+.strike-row.cancelled .strike-pip { background: #6e7681; }
+.strike-row.cancelled .strike-pip.off { background: #30363d; }
+@keyframes strike-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+@keyframes strike-impact {
+    0% { opacity: 1; }
+    100% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .strike-row::after, .strike-icon { animation: none; }
+}
 .resource-bar {
     display: flex;
     align-items: center;
@@ -319,7 +527,10 @@ canvas {
     transition: width 0.15s;
 }
 /* Clickable structure items in sidebar */
-.struct-list { font-size: 11px; margin-top: 6px; }
+.struct-list { font-size: 11px; }
+.structure-entry + .structure-entry { margin-top: 6px; padding-top: 4px; border-top: 1px solid #30363d; }
+.structure-reserves { display: block; margin-top: 2px; color: #d29922; }
+.structure-entry .production-queue { margin: 3px 0 4px; padding-left: 6px; }
 .struct-item {
     padding: 4px 6px;
     border-radius: 4px;
@@ -361,61 +572,118 @@ canvas {
 .alert-order-failed .alert-tag,
 .alert-order-failed .alert-pos { color: #a40e26; }
 .no-data { color: #484f58; font-style: italic; }
-.conversation-panel { margin-top: 4px; }
+.conversation-panel { display: flex; flex-direction: column; border-left: 3px solid transparent; background: linear-gradient(#161b22, #161b22) padding-box, var(--team-gradient) border-box; }
+.conversation-panel .panel-header { flex: 0 0 auto; }
 .conversation-scroll {
-    font-size: 11px;
-    line-height: 1.45;
-    max-height: 200px;
+    flex: 1;
+    min-height: 0;
+    font-size: 12px;
+    line-height: 1.5;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
 }
-.conversation-tick { margin: 8px 0 3px; color: #8b949e; font-weight: 600; }
+.conversation-tick { margin: 16px 0 8px; padding: 6px 8px; border: 1px solid #4a617f; border-radius: 5px; background: #223044; color: #ddebff; text-align: center; font-weight: 700; font-size: 12px; letter-spacing: .08em; }
 .conversation-tick:first-child { margin-top: 0; }
-.conversation-line { margin-bottom: 6px; word-break: break-word; }
-.conversation-speaker { font-weight: 600; }
+.conversation-tick.current { color: #f0f7ff; background: #173b61; border-color: #58a6ff; }
+.conversation-line { margin-bottom: 8px; padding: 7px 8px; border: 1px solid #30363d; border-left: 3px solid var(--speaker-color); border-radius: 6px; background: #0d1117; overflow-wrap: anywhere; }
+.conversation-speaker { display: block; margin-bottom: 4px; font-weight: 600; font-size: 11px; }
+.conversation-text { color: #c9d1d9; white-space: pre-wrap; }
+.conversation-scroll .no-data { padding: 12px 0; }
 </style>
 </head>
 <body>
 
-<h1>TEXTCRAFT REPLAY — {{MAP_NAME_UPPER}}</h1>
+<h1 class="replay-wordmark" aria-label="TEXTCRAFT">
+    <!-- Vector-cut lettering stays sharp and self-contained, without a font download. -->
+    <svg viewBox="0 0 332 44" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="wordmark-steel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f0f5fa"/><stop offset=".32" stop-color="#a9bdcf"/>
+                <stop offset=".48" stop-color="#f4f8fc"/><stop offset=".52" stop-color="#62798e"/>
+                <stop offset="1" stop-color="#b7c8d8"/>
+            </linearGradient>
+            <g id="wordmark-bolt">
+                <circle r="1.6" fill="#526575" stroke="#d5e0e8" stroke-width=".5"/>
+                <path d="M-1 0H1M0-1V1" stroke="#172532" stroke-width=".6"/>
+            </g>
+            <path id="wordmark-t" d="M2 0H28L30 2V8H19V30H11V8H0V2Z"/>
+        <g id="wordmark-letters">
+            <use href="#wordmark-t" transform="translate(2 3) scale(1.14)"/>
+            <path transform="translate(43 7)" d="M0 2L2 0H27V7H8V11H23V18H8V23H27V30H2L0 28Z"/>
+            <path transform="translate(77 7)" d="M0 0H9L15 10L21 0H30L20 15L30 30H21L15 20L9 30H0L10 15Z"/>
+            <use href="#wordmark-t" transform="translate(113 7)"/>
+            <path transform="translate(150 3) scale(1.14)" d="M6 0H28V8H10L8 10V20L10 22H28V30H6L0 24V6Z"/>
+            <path transform="translate(189 7)" fill-rule="evenodd" d="M0 0H23L29 6V14L23 19L30 30H20L14 20H8V30H0ZM8 7V13H19L21 11V9L19 7Z"/>
+            <path transform="translate(225 7)" fill-rule="evenodd" d="M7 0H23L30 30H22L20 22H10L8 30H0ZM13 7L11 15H19L17 7Z"/>
+            <path transform="translate(262 7)" d="M0 0H28V7H8V12H23V19H8V30H0Z"/>
+            <use href="#wordmark-t" transform="translate(296 7)"/>
+        </g>
+        </defs>
+        <!-- Offset solid faces form the extrusion; the front has a bright bevel. -->
+        <use href="#wordmark-letters" transform="translate(1.5 3)" fill="#263849" stroke="#0a1018" stroke-width="1.2" stroke-linejoin="bevel"/>
+        <use href="#wordmark-letters" transform="translate(.75 1.5)" fill="#52677b" stroke="#72869a" stroke-width=".7" stroke-linejoin="bevel"/>
+        <use href="#wordmark-letters" fill="url(#wordmark-steel)" stroke="#e4edf4" stroke-width=".7" stroke-linejoin="bevel"/>
+        <g>
+            <use href="#wordmark-bolt" x="7" y="7"/><use href="#wordmark-bolt" x="31" y="7"/>
+            <use href="#wordmark-bolt" x="19" y="33"/><use href="#wordmark-bolt" x="158" y="7"/>
+            <use href="#wordmark-bolt" x="158" y="33"/><use href="#wordmark-bolt" x="193" y="11"/>
+            <use href="#wordmark-bolt" x="266" y="11"/>
+        </g>
+    </svg>
+</h1>
 
 <div class="replay-shell" id="replay-shell">
+<div class="panel scoreboard" id="scoreboard" aria-label="Side comparison"></div>
 <div class="replay-grid">
     <div class="players-col" id="players-col-left"></div>
 
     <div class="center-col">
         <div class="canvas-wrap">
-            <canvas id="map"></canvas>
+            <div class="map-stage" id="map-stage">
+                <div class="map-viewport" id="map-viewport">
+                    <div class="map-zoom-layer" id="map-zoom-layer">
+                        <canvas id="map"></canvas>
+                        <canvas id="fx" aria-hidden="true"></canvas>
+                    </div>
+                </div>
+                <div class="strike-hud" id="strike-hud"></div>
+                <button id="btn-reset-zoom" title="Reset map zoom" aria-label="Reset map zoom" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8Z"/></svg>
+                </button>
+            </div>
             <div class="game-over-banner" id="game-over">
                 <h2 id="go-text"></h2>
                 <p id="go-detail" style="color: #8b949e;"></p>
             </div>
         </div>
         <div class="transport-bar">
-            <div class="transport-controls">
-                <button id="btn-start" title="Go to start">&#x23EE;</button>
-                <button id="btn-prev" title="Previous tick">&#x25C0;</button>
-                <button id="btn-play" title="Play/Pause">&#x25B6;</button>
-                <button id="btn-next" title="Next tick">&#x25B6;&#x25B6;</button>
-                <button id="btn-end" title="Go to end">&#x23ED;</button>
-                <input type="range" class="tick-slider" id="slider" min="0" value="0">
-                <span class="tick-label" id="tick-label">Tick 0</span>
-                <button id="btn-slower">&#x2212;</button>
-                <span class="speed-label" id="speed-label">1x</span>
-                <button id="btn-faster">+</button>
+            <div class="transport-row">
+                <div class="transport-controls playback-controls">
+                    <button id="btn-start" title="Go to start" aria-label="Go to start">&#x23EE;</button>
+                    <button id="btn-prev" title="Previous tick" aria-label="Previous tick">&#x23F4;</button>
+                    <button id="btn-play" title="Play" aria-label="Play" aria-pressed="false">&#x25B6;</button>
+                    <button id="btn-next" title="Next tick" aria-label="Next tick">&#x23F5;</button>
+                    <button id="btn-end" title="Go to end" aria-label="Go to end">&#x23ED;</button>
+                </div>
+                <div class="timeline-controls">
+                    <input type="range" class="tick-slider" id="slider" aria-label="Replay tick" title="Scroll to step through ticks" min="0" value="0">
+                    <span class="tick-label" id="tick-label">Tick 0</span>
+                </div>
+                <div class="transport-controls speed-controls">
+                    <button id="btn-slower" aria-label="Slower">&#x2212;</button>
+                    <span class="speed-label" id="speed-label">0.25x</span>
+                    <button id="btn-faster" aria-label="Faster">+</button>
+                </div>
             </div>
             <div class="view-buttons" id="view-buttons"></div>
         </div>
-        <div class="alerts-panel">
-            <div class="panel-header">Alerts <span class="panel-hint" id="alerts-count"></span></div>
-            <div class="alerts-scroll" id="alerts-content"><div class="no-data">—</div></div>
-        </div>
+        <div class="legend" id="legend"></div>
     </div>
 
     <div class="players-col" id="players-col-right"></div>
 </div>
 </div>
-
-<div class="legend" id="legend"></div>
 
 <div class="tooltip" id="tooltip"></div>
 
@@ -434,10 +702,6 @@ const NUM_PLAYERS = PLAYER_IDS.length;
 function playerDisplayName(playerNum) {
     const key = String(playerNum);
     return PLAYER_NAMES[key] || PLAYER_NAMES[playerNum] || ('Player ' + playerNum);
-}
-
-function playerIndexName(playerIdx) {
-    return playerDisplayName(PLAYER_IDS[playerIdx]);
 }
 
 /** Hoverable P{n} label; tip shows the replay model/player name. */
@@ -486,21 +750,6 @@ function buildVisionGroups() {
 const VISION_GROUPS = buildVisionGroups();
 const NUM_VISION_GROUPS = VISION_GROUPS.length;
 
-function playerTeamId(playerNum) {
-    const p = REPLAY.ticks[0].players.find(x => x.id === playerNum);
-    if (p && p.team_id) return p.team_id;
-    if (TEAM_MODE && TEAMS) {
-        for (let ti = 0; ti < TEAMS.length; ti++) {
-            if (TEAMS[ti].indexOf(playerNum) >= 0) return ti + 1;
-        }
-    }
-    return playerNum;
-}
-
-function playerPanelTitle(playerNum) {
-    return `${playerPidHoverHtml(playerNum)} \u00b7 T${playerTeamId(playerNum)}`;
-}
-
 function playerColorIndex(playerNum) {
     const idx = PLAYER_IDS.indexOf(playerNum);
     return idx >= 0 ? idx : 0;
@@ -517,42 +766,254 @@ const P4_COLOR = '#ff85c0';
 const P4_STRUCT = '#f06595';
 
 const PLAYER_COLORS = TEAM_MODE
-    ? ['#79c0ff', '#0550ae', '#ff9a8b', P4_COLOR]
+    ? ['#79c0ff', '#2870c4', '#ff9a8b', P4_COLOR]
     : [P1_COLOR, P2_COLOR];
 const PLAYER_STRUCT_COLORS = TEAM_MODE
-    ? ['#388bfd', '#033d8b', '#ff7b72', P4_STRUCT]
+    ? ['#388bfd', '#1959a6', '#ff7b72', P4_STRUCT]
     : [P1_STRUCT, P2_STRUCT];
 
+function groupColorGradient(playerIds) {
+    // Hard horizontal split in recorded roster order, unchanged by elimination.
+    const top = playerIds.length ? playerColorForOwner(playerIds[0]) : P1_COLOR;
+    const bottom = playerIds.length ? playerColorForOwner(playerIds[playerIds.length - 1]) : top;
+    return `linear-gradient(to bottom, ${top} 0%, ${top} 50%, ${bottom} 50%, ${bottom} 100%)`;
+}
+
+function groupColorStyle(playerIds) {
+    const top = playerIds.length ? playerColorForOwner(playerIds[0]) : P1_COLOR;
+    const bottom = playerIds.length ? playerColorForOwner(playerIds[playerIds.length - 1]) : top;
+    return `--team-top:${top};--team-bottom:${bottom};--team-gradient:${groupColorGradient(playerIds)}`;
+}
+
 const PLAYER_STAT_TIPS = {
-    res: 'Resources — current balance available for building, training, and research.',
-    income: 'Income — estimated resources gained per tick from active harvesters.',
+    res: 'Current Resources',
+    income: 'Income — actual resources deposited per tick, averaged over the recent income window recorded by the engine.',
     units: 'Units — number of living units on the map.',
     structs: 'Structures — number of living buildings on the map.',
 };
 
-function statChipHtml(pid, statKey, label) {
-    const tip = PLAYER_STAT_TIPS[statKey];
-    return `<span class="stat-chip hoverable" data-tip="${escapeAttr(tip)}" data-highlight-units="[]" data-highlight-structs="[]" data-highlight-cells="[]"><span class="label">${label}</span><span id="p${pid}-${statKey}">0</span></span>`;
+// These summaries use recorded state only; never reapply today's balance rules.
+function sideTotals(players) {
+    const units = players.flatMap(p => p.units);
+    const structures = players.flatMap(p => p.structures);
+    const centers = structures.filter(s => s.type === 'command_center');
+    return {
+        workers: units.filter(u => u.type === 'worker').length,
+        military: units.filter(u => u.type !== 'worker').length,
+        cash: players.reduce((n, p) => n + p.resources, 0),
+        income: players.reduce((n, p) => n + (p.income || 0), 0),
+        ccHP: centers.reduce((n, s) => n + Math.max(0, s.hp), 0),
+        ccMax: centers.reduce((n, s) => n + s.max_hp, 0),
+        structures,
+    };
+}
+
+function scoreNumber(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+function scoreIcon(name, splitId = '') {
+    const paths = {
+        optics: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        plating: '<path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6Z"/><path d="M8 12l3 3 5-6"/>',
+        boosters: '<path d="m14 2-9 12h7l-2 8 9-12h-7Z"/>',
+        ordnance: '<circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/>',
+        building: '<path d="M4 22V8h16v14M8 8V2h8v6M8 12h2m4 0h2M8 16h2m4 0h2M10 22v-3h4v3"/>',
+        spanner: '<path d="M21 3a6 6 0 0 1-7.5 7.5L5 19a2.1 2.1 0 0 1-3-3l8.5-8.5A6 6 0 0 1 18 0l-4 4 3 3Z" fill="#9ba3ad" stroke="#535c66" stroke-width="1.4"/>',
+        sword: '<g transform="rotate(45 12 12)"><path d="M12 1 9 5v10h6V5Z" fill="#a8d8ff" stroke="#477497" stroke-width="1.2"/><path d="M7 14h10v2h-4v4h-2v-4H7Z" fill="#d4af37" stroke="#796020" stroke-width="1"/><circle cx="12" cy="21" r="1.2" fill="#d4af37" stroke="#796020" stroke-width=".9"/></g>',
+    };
+    const defs = splitId ? `<defs><linearGradient id="${splitId}" x1="0" y1="0" x2="0" y2="24" gradientUnits="userSpaceOnUse"><stop offset="50%" style="stop-color:var(--team-top)"/><stop offset="50%" style="stop-color:var(--team-bottom)"/></linearGradient></defs>` : '';
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="${splitId ? `url(#${splitId})` : 'currentColor'}" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${defs}${paths[name]}</svg>`;
+}
+
+function upgradeDescription(name) {
+    const constants = CONFIG.balance?.constants || {};
+    const version = (CONFIG.game_version || '0.0').replace(/^v/, '').split('.').map(Number);
+    const modern = version[0] > 1 || (version[0] === 1 && version[1] >= 3);
+    const percent = multiplier => Math.round((multiplier - 1) * 100);
+    if (name === 'optics') {
+        const bonus = CONFIG.optics_bonus ?? constants.optics_vision_bonus ?? 2;
+        return `+${bonus} vision for ${CONFIG.optics_affects_structures === false ? 'units only' : 'units and structures'}.`;
+    }
+    if (name === 'plating') return `+${percent(constants.plating_hp_multiplier ?? 1.15)}% max HP for ${modern ? 'existing and new units' : 'new units'}.`;
+    if (name === 'boosters') {
+        const types = CONFIG.balance?.boosters_unit_types ?? (modern ? ['scout', 'soldier', 'marauder', 'striker'] : null);
+        return `+${constants.boosters_speed_bonus ?? 1} movement speed for ${types ? types.map(t => t + 's').join(', ') : 'all units'}.`;
+    }
+    if (name === 'ordnance') return `+${percent(constants.ordnance_damage_multiplier ?? 1.15)}% unit attack damage.`;
+    return '';
+}
+
+function scoreAssetsHtml(players, color) {
+    const icons = ['optics', 'plating', 'boosters', 'ordnance'].map(name => {
+        const completed = players.filter(p => (p.upgrades || []).includes(name));
+        const status = completed.length === players.length ? 'active' : completed.length ? 'partial' : '';
+        const tip = name[0].toUpperCase() + name.slice(1) + ' — ' + upgradeDescription(name) + '\n'
+            + players.map(p => `P${p.id}: ${(p.upgrades || []).includes(name) ? 'complete' : 'not complete'}`).join('\n');
+        const splitId = players.length > 1 && completed.length ? `team-upgrade-${players.map(p => p.id).join('-')}-${name}` : '';
+        return `<span class="upgrade-icon hoverable ${status}" aria-label="${escapeAttr(tip)}" ${hoverableDataAttrs(tip, emptyHighlights())}>${scoreIcon(name, splitId)}${players.length > 1 ? `<span class="upgrade-count${splitId ? ' team-split-text' : ''}">${completed.length}/${players.length}</span>` : ''}</span>`;
+    }).join('');
+    const structures = players.flatMap(p => p.structures);
+    const counts = {};
+    structures.forEach(s => { counts[s.type] = (counts[s.type] || 0) + 1; });
+    const tip = 'Owned structures: ' + structures.length + '\n'
+        + Object.entries(counts).sort().map(([name, n]) => `${name.replaceAll('_', ' ')}: ${n}`).join('\n');
+    const h = emptyHighlights();
+    structures.forEach(s => h.structIds.add(s.id));
+    const teamStyle = players.length > 1 ? `;${groupColorStyle(players.map(p => p.id))}` : '';
+    return `<div class="score-assets" style="--player-color:${color}${teamStyle}">${icons}<span class="building-count hoverable" ${hoverableDataAttrs(tip, h)}>${scoreIcon('building')} ${structures.length}</span></div>`;
+}
+
+function ccHealthHtml(totals, playerId = null, eliminated = false) {
+    const pct = !eliminated && totals.ccMax ? Math.max(0, Math.min(100, totals.ccHP / totals.ccMax * 100)) : 0;
+    const prefix = playerId === null ? '' : `P${playerId}: `;
+    const tip = prefix + (eliminated ? 'Eliminated' : 'Command Center health: summed current HP / summed max HP of currently owned Command Centers.');
+    const style = playerId === null ? '' : ` style="--player-color:${playerColorForOwner(playerId)}"`;
+    const coloredPrefix = prefix ? `<span class="cc-player-key">${prefix}</span>` : '';
+    const value = eliminated
+        ? `<img class="cc-skull" src="${escapeAttr(SPRITE_MANIFEST.death)}" alt=""> Eliminated`
+        : `CC ${totals.ccHP} / ${totals.ccMax} HP`;
+    return `<div class="cc-track hoverable${eliminated ? ' cc-eliminated' : ''}"${style} ${hoverableDataAttrs(tip, emptyHighlights())}><div class="cc-fill" style="width:${pct}%"></div><span class="cc-text"><span class="cc-value">${coloredPrefix}${value}</span></span></div>`;
+}
+
+function comparisonBarHtml(label, left, right, colors, tip, playerIds = [1, 2]) {
+    const total = left + right;
+    const share = total > 0 ? left / total * 100 : 50;
+    const split = total > 0 ? `${share.toFixed(1)}% / ${(100 - share).toFixed(1)}%` : 'No current total';
+    const symbol = {Workers: scoreIcon('spanner'), Military: scoreIcon('sword'), 'Current Resources': '$'}[label] ?? escapeAttr(label);
+    const counts = `P${playerIds[0]}: ${scoreNumber(left)}, P${playerIds[1]}: ${scoreNumber(right)}`;
+    // Empty grid cells preserve placement without squeezing a zero label onto a zero-width share.
+    const labels = [left, right].map((value, i) => total > 0 && value === 0
+        ? '<span aria-hidden="true"></span>'
+        : `<span class="player-value" style="--value-color:${colors[i]}"><span class="player-key">P${playerIds[i]}:</span> ${scoreNumber(value)}</span>`).join('');
+    return `<div class="comparison-row hoverable" ${hoverableDataAttrs(tip + '\n' + counts + '\n' + split, emptyHighlights())}><div class="comparison-track${total ? '' : ' comparison-zero'}" aria-label="${escapeAttr(label + ': ' + counts + '; ' + split)}"><span class="comparison-left" style="width:${share}%;--metric-color:${colors[0]}"></span><span style="flex:1;--metric-color:${colors[1]}"></span></div><div class="comparison-label" style="grid-template-columns:${share}% ${100 - share}%">${labels}<span class="metric-name" aria-label="${escapeAttr(label)}">${symbol}</span></div></div>`;
+}
+
+function scorePlayerActive(player) {
+    // Captured entity lists contain only living entities; older captures omit defeat flags.
+    return player.defeated !== true && (player.units.length > 0 || player.structures.length > 0);
+}
+
+function teamComparisonBarHtml(label, key, sides, tip) {
+    const activeSides = sides.map(players => players.filter(scorePlayerActive));
+    const players = activeSides.flat();
+    const values = players.map(p => sideTotals([p])[key]);
+    const total = values.reduce((sum, value) => sum + value, 0);
+    const shares = values.map(value => total > 0 ? value / total * 100 : 100 / players.length);
+    const boundary = activeSides[0].length;
+    const leftShare = shares.slice(0, boundary).reduce((sum, share) => sum + share, 0);
+    const split = total > 0 ? `Team split: ${leftShare.toFixed(1)}% / ${(100 - leftShare).toFixed(1)}%` : 'No current total';
+    const counts = players.map((p, i) => `P${p.id}: ${scoreNumber(values[i])}`).join(', ') || 'No active players';
+    const symbol = {Workers: scoreIcon('spanner'), Military: scoreIcon('sword'), 'Current Resources': '$'}[label] ?? escapeAttr(label);
+    const segments = players.map((p, i) => `<span style="width:${shares[i]}%;--metric-color:${playerColorForOwner(p.id)}"></span>`).join('');
+    let offset = 0;
+    const dividers = shares.slice(0, -1).map((share, i) => {
+        offset += share;
+        return `<span class="comparison-divider${i + 1 === boundary ? ' team-divider' : ''}" style="left:${offset}%"></span>`;
+    }).join('');
+    // Match label columns to the colored shares. Tiny/zero shares retain exact counts in the tooltip.
+    const labels = players.map((p, i) => total > 0 && values[i] === 0
+        ? '<span aria-hidden="true"></span>'
+        : `<span class="player-value" style="--value-color:${playerColorForOwner(p.id)}"><span class="player-key">P${p.id}:</span> ${scoreNumber(values[i])}</span>`).join('');
+    const columns = shares.map(share => `${share}%`).join(' ') || '1fr';
+    return `<div class="comparison-row hoverable" ${hoverableDataAttrs(tip + '\n' + counts + '\n' + split, emptyHighlights())}><div class="comparison-track${total ? '' : ' comparison-zero'}" aria-label="${escapeAttr(label + ': ' + counts + '; ' + split)}">${segments}</div>${dividers}<div class="comparison-label comparison-team-label" style="grid-template-columns:${columns}">${labels}<span class="metric-name" aria-label="${escapeAttr(label)}">${symbol}</span></div></div>`;
+}
+
+function positionComparisonLabels(scoreboard) {
+    // Keep labels centered in their shares unless the fixed middle icon overlaps.
+    const rows = [...scoreboard.querySelectorAll('.comparison-row')];
+    rows.forEach(row => row.querySelectorAll('.player-value').forEach(label => { label.style.transform = ''; }));
+    const shifts = rows.flatMap(row => {
+        const bar = row.getBoundingClientRect();
+        const icon = row.querySelector('.metric-name').getBoundingClientRect();
+        return [...row.querySelectorAll('.player-value')].map(label => {
+            const rect = label.getBoundingClientRect();
+            let shift = 0;
+            if (rect.width && rect.right > icon.left - 2 && rect.left < icon.right + 2) {
+                shift = rect.left + rect.right <= icon.left + icon.right
+                    ? icon.left - 2 - rect.right : icon.right + 2 - rect.left;
+                shift = Math.max(bar.left - rect.left, Math.min(bar.right - rect.right, shift));
+            }
+            return {label, shift};
+        });
+    });
+    shifts.forEach(({label, shift}) => { label.style.transform = shift ? `translateX(${shift}px)` : ''; });
+}
+
+function scoreMapHtml() {
+    const name = String(REPLAY.map?.name || 'Unknown');
+    const tip = `Map: ${name}`;
+    return `<div class="score-map hoverable" aria-label="${escapeAttr(tip)}" ${hoverableDataAttrs(tip, emptyHighlights())}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></svg><span class="score-map-name">${escapeAttr(name)}</span></div>`;
+}
+
+function fitScoreMapLabel(scoreboard) {
+    const heading = scoreboard.querySelector('.score-heading');
+    if (!heading) return;
+    const badge = heading.querySelector('.score-map');
+    // Measure names with the center slot collapsed. Equal side columns keep the
+    // map precisely centered even with unequal names; only crowded maps ellipsize.
+    badge.style.maxWidth = '0px';
+    const widths = [...heading.querySelectorAll('.score-title')].map(el => el.getBoundingClientRect().width);
+    const gap = parseFloat(getComputedStyle(heading).columnGap) || 0;
+    const available = heading.getBoundingClientRect().width - 2 * Math.max(0, ...widths) - 2 * gap;
+    badge.style.maxWidth = `${Math.max(54, Math.floor(available))}px`;
+}
+
+function updateScoreboard(tickData) {
+    const el = document.getElementById('scoreboard');
+    const groups = TEAM_MODE ? TEAMS : PLAYER_IDS.map(id => [id]);
+    const sides = groups.map(ids => ids.map(id => tickData.players.find(p => p.id === id)).filter(Boolean));
+    const colors = groups.map(ids => playerColorForOwner(ids[0]));
+    const totals = sides.map(sideTotals);
+    const sidePanels = sides.map((players, i) => {
+        const title = TEAM_MODE
+            ? `<span class="score-team-name team-split-badge"><span class="team-split-text">Team ${i + 1}</span></span><span class="score-members">${players.map(p => `<span class="score-model" style="color:${playerColorForOwner(p.id)}">P${p.id}: ${escapeAttr(playerDisplayName(p.id))}</span>`).join(' + ')}</span>`
+            : `P${players[0].id}: ${escapeAttr(playerDisplayName(players[0].id))}`;
+        const health = TEAM_MODE
+            ? `<div class="cc-team">${players.map(p => ccHealthHtml(sideTotals([p]), p.id, !scorePlayerActive(p))).join('')}</div>`
+            : ccHealthHtml(totals[i], players[0].id);
+        return {
+            header: `<div class="score-side"><div class="score-title${TEAM_MODE ? ' team-title' : ''}" style="${TEAM_MODE ? groupColorStyle(groups[i]) : `color:${colors[i]}`}">${title}</div></div>`,
+            health: `<div class="score-side" style="--player-color:${colors[i]}">${health}</div>`,
+            assets: `<div class="score-side">${scoreAssetsHtml(players, colors[i])}</div>`,
+        };
+    });
+    const metrics = [
+        ['Workers', 'workers', 'Living workers'],
+        ['Military', 'military', 'Living military units'],
+        ['Current Resources', 'cash', PLAYER_STAT_TIPS.res],
+    ];
+    const bars = `<div class="comparison-bars">${metrics.map(([label, key, tip]) => TEAM_MODE
+        ? teamComparisonBarHtml(label, key, sides, tip)
+        : comparisonBarHtml(label, totals[0][key], totals[1][key], colors, tip, PLAYER_IDS)).join('')}</div>`;
+    el.innerHTML = `<div class="score-heading">${sidePanels[0].header}${scoreMapHtml()}${sidePanels[1].header}</div><div class="score-sides">${sidePanels.map(s => s.health).join('')}</div><div class="score-summary">${sidePanels[0].assets}${bars}${sidePanels[1].assets}</div>`;
+    fitScoreMapLabel(el);
+    positionComparisonLabels(el);
 }
 
 function buildPlayerCard(pid, color) {
     return `<div class="panel player-card" id="player-card-${pid}" style="--player-color:${color}">
-            <h3 class="player-name" id="p${pid}-name" style="color:${color}">${playerPanelTitle(pid)}</h3>
-            <div class="player-stats">
-                ${statChipHtml(pid, 'res', '$')}
-                ${statChipHtml(pid, 'income', '+')}
-                ${statChipHtml(pid, 'units', 'U')}
-                ${statChipHtml(pid, 'structs', 'S')}
-            </div>
-            <div class="player-detail" id="p${pid}-detail"></div>
-            <div class="struct-list" id="p${pid}-structures"></div>
-            <div id="p${pid}-extractors"></div>
-            <div class="production-queue" id="p${pid}-production"></div>
-            <div class="player-upgrades"><span class="label">Up:</span> <span id="p${pid}-upgrades">&#x2014;</span></div>
-            <div class="player-orders-section">
-                <div class="panel-header">Orders</div>
-                <div class="player-orders" id="p${pid}-orders"></div>
-            </div>
+            ${TEAM_MODE ? `<h3 style="color:${color}">P${pid}</h3>` : ''}
+            <details class="player-section" id="p${pid}-structures-section">
+                <summary id="p${pid}-structures-summary">Structures (0)</summary>
+                <div class="player-section-content struct-list" id="p${pid}-structures"></div>
+            </details>
+            <details class="player-section" id="p${pid}-units-section">
+                <summary id="p${pid}-units-summary">Units (0)</summary>
+                <div class="player-section-content" id="p${pid}-units"></div>
+            </details>
+            <details class="player-section" id="p${pid}-workers-section">
+                <summary id="p${pid}-workers-summary">Worker status (0)</summary>
+                <div class="player-section-content" id="p${pid}-workers"></div>
+            </details>
+            <details class="orders-panel" id="p${pid}-orders-section" open>
+                <summary class="panel-header">Orders</summary>
+                <div class="player-orders orders-scroll" id="p${pid}-orders" role="region" aria-label="P${pid} orders" tabindex="0"></div>
+            </details>
+            <details class="alerts-panel" id="p${pid}-alerts-section">
+                <summary class="panel-header">Alerts <span class="panel-hint" id="p${pid}-alerts-count"></span></summary>
+                <div class="alerts-scroll" id="p${pid}-alerts" role="region" aria-label="P${pid} alerts" tabindex="0"><div class="no-data">—</div></div>
+            </details>
         </div>`;
 }
 
@@ -565,16 +1026,14 @@ function buildPlayerPanels() {
     for (let i = 0; i < NUM_PLAYERS; i++) {
         const pid = PLAYER_IDS[i];
         const card = buildPlayerCard(pid, PLAYER_COLORS[i % PLAYER_COLORS.length]);
-        if (i < split) left.innerHTML += card;
+        if (TEAM_MODE ? TEAMS[0].includes(pid) : i < split) left.innerHTML += card;
         else right.innerHTML += card;
     }
 }
 
 function teamChatColumn(teamId) {
-    if (!TEAMS || !TEAMS[teamId - 1]) return null;
-    const teamPlayers = TEAMS[teamId - 1];
-    const split = Math.ceil(NUM_PLAYERS / 2);
-    const colId = teamPlayers[0] <= split ? 'players-col-left' : 'players-col-right';
+    if (!TEAM_MODE || !TEAMS[teamId - 1]) return null;
+    const colId = teamId === 1 ? 'players-col-left' : 'players-col-right';
     return document.getElementById(colId);
 }
 
@@ -582,17 +1041,69 @@ function conversationWindowForTeam(teamId) {
     return CONVERSATION?.team_windows?.[teamId] ?? CONVERSATION?.window ?? 1;
 }
 
+function scrollConversationToLatest(el) {
+    // A hidden tab cannot scroll yet; keep the request until it is visible.
+    if (el?.dataset.scrollLatest !== 'true' || !el.clientHeight) return;
+    el.scrollTop = el.scrollHeight;
+    delete el.dataset.scrollLatest;
+}
+
+function selectTeamSidebar(teamId, pane, focus = false) {
+    const selected = document.getElementById(`sidebar-team-${teamId}-${pane}-tab`);
+    if (!selected || selected.disabled) return;
+    for (const name of ['players', 'chat']) {
+        const button = document.getElementById(`sidebar-team-${teamId}-${name}-tab`);
+        button.setAttribute('aria-selected', String(name === pane));
+        button.tabIndex = name === pane ? 0 : -1;
+        document.getElementById(`sidebar-team-${teamId}-${name}`).hidden = name !== pane;
+    }
+    if (pane === 'chat') scrollConversationToLatest(document.getElementById(`conversation-content-team-${teamId}`));
+    if (focus) selected.focus();
+}
+
+function resizeTeamSidebars() {
+    // Limit both game formats to internal sidebar scrolling, not page scrolling.
+    document.querySelectorAll('.players-col').forEach(col => {
+        const chat = col.querySelector('.conversation-scroll');
+        if (chat?.clientHeight && chat.scrollHeight - chat.clientHeight - chat.scrollTop <= 2) chat.dataset.scrollLatest = 'true';
+        const pageTop = col.getBoundingClientRect().top + window.scrollY;
+        col.style.setProperty('--sidebar-height', `${Math.max(80, window.innerHeight - pageTop - 16)}px`);
+        scrollConversationToLatest(chat);
+    });
+}
+
 function buildConversationPanels() {
-    if (!CONVERSATION || !CONVERSATION.enabled_teams || !CONVERSATION.enabled_teams.length) return;
-    for (const teamId of CONVERSATION.enabled_teams) {
+    if (!TEAM_MODE) return;
+    for (let teamId = 1; teamId <= TEAMS.length; teamId++) {
         const col = teamChatColumn(teamId);
         if (!col) continue;
+        const enabled = (CONVERSATION?.enabled_teams || []).includes(teamId);
         const windowSize = conversationWindowForTeam(teamId);
-        col.insertAdjacentHTML('beforeend', `
-            <div class="panel conversation-panel" id="conversation-team-${teamId}">
-                <div class="panel-header">Team Chat <span class="panel-hint">(last ${windowSize} tick${windowSize === 1 ? '' : 's'})</span></div>
-                <div class="conversation-scroll" id="conversation-content-team-${teamId}"><div class="no-data">\u2014</div></div>
-            </div>`);
+        const players = col.innerHTML;
+        const prefix = `sidebar-team-${teamId}`;
+        col.classList.add('has-sidebar-tabs');
+        col.innerHTML = `
+            <div class="sidebar-tabs" role="tablist" aria-label="Team ${teamId} sidebar">
+                <button class="sidebar-tab" id="${prefix}-players-tab" role="tab" aria-controls="${prefix}-players" aria-selected="${!enabled}" tabindex="${enabled ? -1 : 0}">Players</button>
+                <button class="sidebar-tab" id="${prefix}-chat-tab" role="tab" aria-controls="${prefix}-chat" aria-selected="${enabled}" tabindex="${enabled ? 0 : -1}" ${enabled ? '' : 'disabled title="Team chat is not enabled in this replay"'}>Chat <span class="chat-count" id="conversation-count-team-${teamId}" title="Messages in the current chat window">${enabled ? '0' : 'off'}</span></button>
+            </div>
+            <div class="sidebar-pane sidebar-players" id="${prefix}-players" role="tabpanel" aria-labelledby="${prefix}-players-tab" ${enabled ? 'hidden' : ''}>${players}</div>
+            <div class="sidebar-pane panel conversation-panel" id="${prefix}-chat" role="tabpanel" aria-labelledby="${prefix}-chat-tab" style="${groupColorStyle(TEAMS[teamId - 1])}" ${enabled ? '' : 'hidden'}>
+                <div class="panel-header">Team ${teamId} Chat <span class="panel-hint">last ${windowSize} tick${windowSize === 1 ? '' : 's'}</span></div>
+                <div class="conversation-scroll" id="conversation-content-team-${teamId}" role="region" aria-label="Team ${teamId} messages" tabindex="0"><div class="no-data">No messages yet.</div></div>
+            </div>`;
+        for (const pane of ['players', 'chat']) {
+            const button = document.getElementById(`${prefix}-${pane}-tab`);
+            button.addEventListener('click', () => selectTeamSidebar(teamId, pane));
+            button.addEventListener('keydown', event => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', ' ', 'Enter'].includes(event.key)) return;
+                event.stopPropagation();
+                if ([' ', 'Enter'].includes(event.key)) return;
+                event.preventDefault();
+                const target = event.key === 'Home' ? 'players' : event.key === 'End' ? 'chat' : pane === 'players' ? 'chat' : 'players';
+                selectTeamSidebar(teamId, target, true);
+            });
+        }
     }
 }
 
@@ -609,23 +1120,27 @@ function updateConversationPanels(tickData) {
         const messages = (CONVERSATION.messages || [])
             .filter(m => m.team_id === teamId && m.tick >= minTick && m.tick <= tick)
             .sort((a, b) => (a.tick - b.tick) || (a.from_player_id - b.from_player_id));
-        if (!messages.length) {
-            el.innerHTML = '<div class="no-data">\u2014</div>';
-            continue;
+        const badge = document.getElementById(`conversation-count-team-${teamId}`);
+        if (badge) {
+            badge.textContent = String(messages.length);
+            badge.classList.toggle('has-messages', messages.length > 0);
         }
         const rendered = [];
         let renderedTick = null;
         for (const m of messages) {
             if (m.tick !== renderedTick) {
-                rendered.push(`<div class="conversation-tick">TICK ${m.tick}</div>`);
+                rendered.push(`<div class="conversation-tick${m.tick === tick ? ' current' : ''}">TICK ${m.tick}</div>`);
                 renderedTick = m.tick;
             }
-            const idx = m.from_player_id - 1;
-            const color = PLAYER_COLORS[idx] || '#c9d1d9';
+            const color = playerColorForOwner(m.from_player_id);
             const text = escapeAttr(m.content);
-            rendered.push(`<div class="conversation-line"><span class="conversation-speaker" style="color:${color}">${playerPidHoverHtml(m.from_player_id)}:</span> <span class="conversation-text" style="color:${color}">${text}</span></div>`);
+            rendered.push(`<div class="conversation-line" style="--speaker-color:${color}"><span class="conversation-speaker">${playerPidHoverHtml(m.from_player_id)}</span><span class="conversation-text">${text}</span></div>`);
         }
-        el.innerHTML = rendered.join('');
+        const html = rendered.join('') || `<div class="no-data">No team messages in ticks ${minTick}\u2013${tick}.</div>`;
+        if (el.innerHTML !== html) el.innerHTML = html;
+        if (el.dataset.tick !== String(tick)) el.dataset.scrollLatest = 'true';
+        el.dataset.tick = String(tick);
+        scrollConversationToLatest(el);
     }
 }
 
@@ -634,10 +1149,10 @@ function buildViewButtons() {
     container.innerHTML = '<button id="btn-view-full" class="view-btn active" title="Full view (0/g)">Full</button>';
     for (let gi = 0; gi < VISION_GROUPS.length; gi++) {
         const g = VISION_GROUPS[gi];
-        const colorPid = g.players[0];
-        const color = PLAYER_COLORS[playerColorIndex(colorPid) % PLAYER_COLORS.length];
+        const shared = g.players.length > 1;
+        const style = shared ? groupColorStyle(g.players) : `--player-color:${playerColorForOwner(g.players[0])}`;
         const viewNum = gi + 1;
-        container.innerHTML += `<button id="btn-view-g${viewNum}" class="view-btn" style="--player-color:${color}" title="${g.label} perspective (${viewNum})">${g.label}</button>`;
+        container.innerHTML += `<button id="btn-view-g${viewNum}" class="view-btn${shared ? ' team-split-badge' : ''}" style="${style}" title="${g.label} perspective (${viewNum})">${shared ? `<span class="team-split-text">${g.label}</span>` : g.label}</button>`;
     }
     document.getElementById('btn-view-full').addEventListener('click', () => setFogView(0));
     for (let gi = 0; gi < VISION_GROUPS.length; gi++) {
@@ -657,6 +1172,177 @@ const canvas = document.getElementById('map');
 const ctx = canvas.getContext('2d');
 canvas.width = W * CELL;
 canvas.height = H * CELL;
+const mapStage = document.getElementById('map-stage');
+const mapViewport = document.getElementById('map-viewport');
+const mapZoomLayer = document.getElementById('map-zoom-layer');
+// Explicit CSS dimensions prevent backing-store resizing from changing layout.
+mapStage.style.width = `${W * CELL + 2}px`;
+mapZoomLayer.style.aspectRatio = `${W * CELL + 2} / ${H * CELL + 2}`;
+const resetZoomButton = document.getElementById('btn-reset-zoom');
+const MAX_MAP_ZOOM = 8;
+const MAX_CANVAS_DPR = 2;
+const MAX_CANVAS_PIXELS = 2 * 1024 * 1024; // Per layer, independent of zoom.
+// Offsets are fractions of the unzoomed frame, so resizing preserves the view.
+let mapView = {scale: 1, x: 0, y: 0};
+let mapDrag = null;
+const strikeHud = document.getElementById('strike-hud');
+const fxCanvas = document.getElementById('fx');
+const fxCtx = fxCanvas.getContext('2d');
+fxCanvas.width = canvas.width;
+fxCanvas.height = canvas.height;
+let mapRenderFrame = 0;
+
+function replayMapWidth(nativeWidth, nativeHeight, columnWidth, availableHeight) {
+    return Math.max(1, Math.floor(Math.min(nativeWidth, columnWidth,
+        Math.max(1, availableHeight) * nativeWidth / nativeHeight)));
+}
+
+function fitReplayViewport() {
+    const center = document.querySelector('.center-col');
+    const wrap = center.querySelector('.canvas-wrap');
+    const below = [...center.querySelectorAll('.transport-bar, .legend')].reduce((sum, el) => {
+        const style = getComputedStyle(el);
+        return sum + el.getBoundingClientRect().height
+            + (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+    }, 0);
+    const top = wrap.getBoundingClientRect().top + window.scrollY;
+    const bottom = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    const availableHeight = window.innerHeight - top - below - bottom - 2;
+    const width = replayMapWidth(W * CELL + 2, H * CELL + 2,
+        center.clientWidth, availableHeight);
+    const cssWidth = `${width}px`;
+    if (mapStage.style.width !== cssWidth) mapStage.style.width = cssWidth;
+}
+
+function canvasBackingSize(width, height, dpr) {
+    const ratio = Math.min(Math.max(1, dpr || 1), MAX_CANVAS_DPR,
+        Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, width * height)));
+    return {width: Math.max(1, Math.floor(width * ratio)), height: Math.max(1, Math.floor(height * ratio))};
+}
+
+function syncMapCanvasSize() {
+    const size = canvasBackingSize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio);
+    for (const layer of [canvas, fxCanvas]) {
+        if (layer.width !== size.width) layer.width = size.width;
+        if (layer.height !== size.height) layer.height = size.height;
+    }
+}
+
+function beginMapFrame(context, layer) {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, layer.width, layer.height);
+    context.setTransform(layer.width / (W * CELL) * mapView.scale, 0,
+        0, layer.height / (H * CELL) * mapView.scale,
+        mapView.x * layer.width, mapView.y * layer.height);
+}
+
+function requestMapRender() {
+    if (mapRenderFrame || !lastRenderedTickData) return;
+    mapRenderFrame = requestAnimationFrame(() => {
+        mapRenderFrame = 0;
+        syncMapCanvasSize();
+        drawMapOnly(lastRenderedTickData);
+        lastStrikeHudHtml = '';
+        updateStrikeHud(lastRenderedTickData);
+    });
+}
+
+function visibleMapCells() {
+    // One-cell margin retains border strokes and partially visible sprites.
+    return {
+        x0: Math.max(0, Math.floor(-mapView.x / mapView.scale * W) - 1),
+        y0: Math.max(0, Math.floor(-mapView.y / mapView.scale * H) - 1),
+        x1: Math.min(W, Math.ceil((1 - mapView.x) / mapView.scale * W) + 1),
+        y1: Math.min(H, Math.ceil((1 - mapView.y) / mapView.scale * H) + 1),
+    };
+}
+
+function cellInViewport(pos) {
+    const bounds = visibleMapCells();
+    return pos[0] >= bounds.x0 && pos[0] < bounds.x1 && pos[1] >= bounds.y0 && pos[1] < bounds.y1;
+}
+
+function pointerMapCell(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    // Exclude the CSS border. Backing pixels/DPR do not enter hit testing.
+    const x = (clientX - rect.left - canvas.clientLeft) / canvas.clientWidth;
+    const y = (clientY - rect.top - canvas.clientTop) / canvas.clientHeight;
+    return [Math.floor((x - mapView.x) / mapView.scale * W),
+        Math.floor((y - mapView.y) / mapView.scale * H)];
+}
+
+function zoomMapAt(view, anchorX, anchorY, scale) {
+    scale = Math.max(1, Math.min(MAX_MAP_ZOOM, scale));
+    if (scale <= 1.000001) return {scale: 1, x: 0, y: 0};
+    const ratio = scale / view.scale;
+    const clampOffset = value => Math.max(1 - scale, Math.min(0, value));
+    return {
+        scale,
+        x: clampOffset(anchorX - (anchorX - view.x) * ratio),
+        y: clampOffset(anchorY - (anchorY - view.y) * ratio),
+    };
+}
+
+function setMapView(view) {
+    mapView = view;
+    mapViewport.classList.toggle('is-zoomed', view.scale > 1);
+    if (view.scale === 1) endMapPan();
+    resetZoomButton.hidden = view.scale === 1;
+    hideHoverTip();
+    clearMapHover();
+    if (lastRenderedTickData) fxEnsureLoop();
+}
+
+function panMapBy(view, dx, dy) {
+    const clampOffset = value => Math.max(1 - view.scale, Math.min(0, value));
+    return {scale: view.scale, x: clampOffset(view.x + dx), y: clampOffset(view.y + dy)};
+}
+
+function startMapPan(e) {
+    if (mapView.scale <= 1 || mapDrag || e.button !== 0 || e.isPrimary === false) return;
+    e.preventDefault();
+    mapDrag = {pointerId: e.pointerId, x: e.clientX, y: e.clientY};
+    mapViewport.setPointerCapture(e.pointerId);
+    mapViewport.classList.add('is-dragging');
+    currentHoverEl = null;
+    hideHoverTip();
+    clearMapHover();
+}
+
+function moveMapPan(e) {
+    if (!mapDrag || e.pointerId !== mapDrag.pointerId) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endMapPan(e); return; }
+    e.preventDefault();
+    const rect = mapViewport.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dx = (e.clientX - mapDrag.x) / rect.width;
+    const dy = (e.clientY - mapDrag.y) / rect.height;
+    mapDrag.x = e.clientX;
+    mapDrag.y = e.clientY;
+    setMapView(panMapBy(mapView, dx, dy));
+}
+
+function endMapPan(e) {
+    if (!mapDrag || (e && e.pointerId !== mapDrag.pointerId)) return;
+    const pointerId = mapDrag.pointerId;
+    mapDrag = null;
+    mapViewport.classList.remove('is-dragging');
+    if (mapViewport.hasPointerCapture(pointerId)) mapViewport.releasePointerCapture(pointerId);
+}
+
+function zoomMapFromWheel(e) {
+    e.preventDefault();
+    const delta = e.deltaY || e.deltaX;
+    if (!delta) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    const pixels = delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientHeight : 1);
+    const factor = Math.exp(-Math.max(-200, Math.min(200, pixels)) * .002);
+    const anchorX = Math.max(0, Math.min(1, (e.clientX - rect.left - canvas.clientLeft) / canvas.clientWidth));
+    const anchorY = Math.max(0, Math.min(1, (e.clientY - rect.top - canvas.clientTop) / canvas.clientHeight));
+    setMapView(zoomMapAt(mapView, anchorX, anchorY, mapView.scale * factor));
+    showMapTooltip(e);
+}
 
 const TERRAIN_COLORS = {
     open: '#1e2128',
@@ -732,16 +1418,18 @@ function drawSpriteAt(spriteObj, gridX, gridY, size) {
     const px = gridX * CELL;
     const py = gridY * CELL;
     const s = size || CELL;
-    ctx.imageSmoothingEnabled = false;
+    // Reuse decoded originals, resampling directly to the visible device pixels.
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(spriteObj.img, px, py, s, s);
     return true;
 }
 
 let lastRenderedTickData = null;
-let hoverHighlights = { unitIds: new Set(), structIds: new Set(), cells: new Set() };
+let hoverHighlights = emptyHighlights();
 
 function emptyHighlights() {
-    return { unitIds: new Set(), structIds: new Set(), cells: new Set() };
+    return { unitIds: new Set(), structIds: new Set(), cells: new Set(), targetCells: new Set() };
 }
 
 function escapeAttr(text) {
@@ -762,7 +1450,8 @@ function hoverableDataAttrs(tip, highlights) {
     return `data-tip="${escapeAttr(tip)}"`
         + ` data-highlight-units="${escapeAttr(JSON.stringify([...h.unitIds]))}"`
         + ` data-highlight-structs="${escapeAttr(JSON.stringify([...h.structIds]))}"`
-        + ` data-highlight-cells="${escapeAttr(JSON.stringify(cells))}"`;
+        + ` data-highlight-cells="${escapeAttr(JSON.stringify(cells))}"`
+        + ` data-highlight-targets="${escapeAttr(JSON.stringify([...(h.targetCells || [])]))}"`;
 }
 
 function hoverableAttrs(tip, highlights) {
@@ -779,7 +1468,8 @@ function resolveEntityId(tickData, partialId) {
             if (s.id === partialId || s.id.startsWith(partialId)) return s.id;
         }
     }
-    return null;
+    const dead = deathsForTick(tickData).find(d => d.id === partialId || (d.id && d.id.startsWith(partialId)));
+    return dead ? dead.id : null;
 }
 
 function lookupEntity(tickData, partialId) {
@@ -793,7 +1483,8 @@ function lookupEntity(tickData, partialId) {
             if (s.id === id) return { id, type: s.type, kind: 'structure' };
         }
     }
-    return null;
+    const dead = deathsForTick(tickData).find(d => d.id === id);
+    return dead ? {id, type: dead.type, kind: dead.kind} : null;
 }
 
 function formatEntityRef(tickData, partialId) {
@@ -814,20 +1505,26 @@ function entityHighlightKind(tickData, entityId) {
         if (p.units.some(u => u.id === entityId)) return 'unit';
         if (p.structures.some(s => s.id === entityId)) return 'struct';
     }
-    return null;
+    const dead = deathsForTick(tickData).find(d => d.id === entityId);
+    return dead ? (dead.kind === 'structure' ? 'struct' : 'unit') : null;
 }
 
-function addEntityHighlight(h, tickData, partialId) {
+function addEntityHighlight(h, tickData, partialId, target = false) {
     const id = resolveEntityId(tickData, partialId);
     if (!id) return;
     const kind = entityHighlightKind(tickData, id);
+    if (target) {
+        const entity = entitiesForHover(tickData).find(e => e.id === id);
+        if (entity) addCellHighlight(h, ...entity.pos, true);
+        return;
+    }
     if (kind === 'unit') h.unitIds.add(id);
     else if (kind === 'struct') h.structIds.add(id);
 }
 
-function addCellHighlight(h, x, y) {
+function addCellHighlight(h, x, y, target = false) {
     if (x === undefined || y === undefined) return;
-    h.cells.add(x + ',' + y);
+    (target ? h.targetCells : h.cells).add(x + ',' + y);
 }
 
 function highlightEntitiesAtPos(h, tickData, x, y) {
@@ -843,7 +1540,7 @@ function highlightEntitiesAtPos(h, tickData, x, y) {
 }
 
 function drawMapHighlights(tickData) {
-    if (!hoverHighlights.unitIds.size && !hoverHighlights.structIds.size && !hoverHighlights.cells.size) {
+    if (!hoverHighlights.unitIds.size && !hoverHighlights.structIds.size && !hoverHighlights.cells.size && !hoverHighlights.targetCells.size) {
         return;
     }
     ctx.save();
@@ -866,6 +1563,17 @@ function drawMapHighlights(tickData) {
             if (hoverHighlights.structIds.has(s.id)) strokeCell(s.pos[0], s.pos[1]);
         }
     }
+    for (const d of deathsForTick(tickData)) {
+        if (hoverHighlights.unitIds.has(d.id) || hoverHighlights.structIds.has(d.id)) strokeCell(...d.pos);
+    }
+    // Targets use bright red; draw last so it wins if a cell has both roles.
+    ctx.strokeStyle = '#ff3333';
+    ctx.shadowColor = '#ff3333';
+    ctx.shadowBlur = 5;
+    for (const cell of hoverHighlights.targetCells) {
+        const [x, y] = String(cell).split(',').map(Number);
+        strokeCell(x, y);
+    }
     ctx.restore();
 }
 
@@ -876,14 +1584,15 @@ function applyHoverFromElement(el) {
         JSON.parse(el.dataset.highlightUnits || '[]').forEach(id => h.unitIds.add(id));
         JSON.parse(el.dataset.highlightStructs || '[]').forEach(id => h.structIds.add(id));
         JSON.parse(el.dataset.highlightCells || '[]').forEach(c => h.cells.add(c[0] + ',' + c[1]));
+        JSON.parse(el.dataset.highlightTargets || '[]').forEach(c => h.targetCells.add(c));
     } catch (e) { /* ignore */ }
     hoverHighlights = h;
-    if (lastRenderedTickData) drawMapOnly(lastRenderedTickData);
+    requestMapRender();
 }
 
 function clearMapHover() {
     hoverHighlights = emptyHighlights();
-    if (lastRenderedTickData) drawMapOnly(lastRenderedTickData);
+    requestMapRender();
 }
 
 function showHoverTip(el, e) {
@@ -892,8 +1601,13 @@ function showHoverTip(el, e) {
     if (!tipEl || !tip) return;
     tipEl.innerHTML = formatTooltipHtml(tip);
     tipEl.style.display = 'block';
-    tipEl.style.left = (e.clientX + 12) + 'px';
-    tipEl.style.top = (e.clientY + 12) + 'px';
+    positionTooltip(tipEl, e);
+}
+
+function positionTooltip(el, event) {
+    const rect = el.getBoundingClientRect();
+    el.style.left = Math.max(8, Math.min(event.clientX + 12, window.innerWidth - rect.width - 8)) + 'px';
+    el.style.top = Math.max(8, Math.min(event.clientY + 12, window.innerHeight - rect.height - 8)) + 'px';
 }
 
 function formatTooltipHtml(text) {
@@ -930,62 +1644,32 @@ function spriteLegendEntry(src, label, outlineColor) {
     return '';
 }
 
+function legendArrowSwatch(color) {
+    // Compact midpoint dart for legend readability. Canvas drawArrow
+    // strokes before filling; SVG must explicitly use the same paint order.
+    return `<svg class="legend-arrow" viewBox="0 0 32 16" aria-hidden="true"><path d="M2 8H30" fill="none" stroke="${color}" stroke-width="1.35" stroke-linecap="round"/><path d="M22 8L10 11.36L13.36 8L10 4.64Z" fill="${color}" stroke="#0d1117" stroke-width="2" paint-order="stroke fill"/></svg>`;
+}
+
 function buildLegend() {
     const legend = document.getElementById('legend');
     const terrain = [
-        ['#1e2128', 'Open'],
-        ['#2d3340', 'High Ground'],
-        ['#4a3d28', 'Ramp'],
-        ['#0f1318', 'Wall', 'border:1px solid #30363d'],
+        ['#1e2128', 'open'],
+        ['#2d3340', 'high ground'],
+        ['#4a3d28', 'ramp'],
+        ['#0f1318', 'impassable', 'border:1px solid #30363d'],
     ];
     let html = terrain.map(([bg, label, extra]) =>
         `<div class="legend-item">${legendColorSwatch(bg, extra)} ${label}</div>`
     ).join('');
 
     if (RESOURCE_SPRITE.loaded && SPRITE_MANIFEST.resource) {
-        html += spriteLegendEntry(SPRITE_MANIFEST.resource, 'Resource');
+        html += spriteLegendEntry(SPRITE_MANIFEST.resource, 'resource');
     } else {
-        html += `<div class="legend-item">${legendColorSwatch('#7c6a2a')} Resource</div>`;
+        html += `<div class="legend-item">${legendColorSwatch('#7c6a2a')} resource</div>`;
     }
 
-    const unitSpriteType = ['soldier', 'worker', 'scout', 'marauder', 'striker', 'enforcer', 'tank']
-        .find((t) => SPRITES[t] && SPRITES[t].loaded);
-    const unitSpriteSrc = unitSpriteType && SPRITE_MANIFEST.units
-        ? SPRITE_MANIFEST.units[unitSpriteType] : null;
-
-    for (let i = 0; i < NUM_PLAYERS; i++) {
-        const pid = i + 1;
-        const tid = playerTeamId(pid);
-        const label = `P${pid} T${tid}`;
-        if (unitSpriteSrc) {
-            html += spriteLegendEntry(unitSpriteSrc, label, PLAYER_COLORS[i]);
-        } else {
-            html += `<div class="legend-item"><span class="legend-outline" style="--player-color:${PLAYER_COLORS[i]}"></span> ${label}</div>`;
-        }
-    }
-
-    const ccSrc = STRUCT_SPRITES.command_center && STRUCT_SPRITES.command_center.loaded
-        ? SPRITE_MANIFEST.structures.command_center : null;
-    if (ccSrc) {
-        html += spriteLegendEntry(ccSrc, 'Structure');
-    } else {
-        html += `<div class="legend-item">${legendColorSwatch('#2a5494')} Structure</div>`;
-    }
-
-    const extSrc = STRUCT_SPRITES.extractor && STRUCT_SPRITES.extractor.loaded
-        ? SPRITE_MANIFEST.structures.extractor : null;
-    if (extSrc) {
-        html += spriteLegendEntry(extSrc, 'Extractor');
-    } else {
-        html += `<div class="legend-item">${legendColorSwatch('#2a5494', 'border:2px solid #d29922')} Extractor</div>`;
-    }
-
-    if (DEATH_SPRITE.loaded && SPRITE_MANIFEST.death) {
-        html += spriteLegendEntry(SPRITE_MANIFEST.death, 'Death');
-    }
-
-    html += '<div class="legend-item"><span style="color:#7ee787;">&#8594;</span> Move</div>';
-    html += '<div class="legend-item"><span style="color:#f85149;">&#8594;</span> Attack</div>';
+    html += `<div class="legend-item">${legendArrowSwatch(MOVE_ARROW_COLOR)} move</div>`;
+    html += `<div class="legend-item">${legendArrowSwatch(ATTACK_ARROW_COLOR)} attack</div>`;
     legend.innerHTML = html;
 }
 
@@ -993,7 +1677,7 @@ let currentTick = 0;
 let playing = false;
 let playInterval = null;
 const speeds = [0.25, 0.5, 1, 2, 4, 8];
-let speedIdx = 2;
+let speedIdx = 0;
 
 // Fog of war: 0=full, 1..N = vision group (team or player)
 let fogView = 0;
@@ -1027,14 +1711,15 @@ slider.max = REPLAY.ticks.length - 1;
 // Fog of War — client-side vision recomputation
 // =========================================================================
 function isHighGround(x, y) {
-    return map.terrain[y] && map.terrain[y][x] === 'high_ground';
+    const t = map.terrain[y] && map.terrain[y][x];
+    return t === 'high_ground' || t === 'resource_high';
 }
 function isRamp(x, y) {
     return map.terrain[y] && map.terrain[y][x] === 'ramp';
 }
 function isLowGround(x, y) {
     const t = map.terrain[y] && map.terrain[y][x];
-    return t && t !== 'high_ground' && t !== 'ramp' && t !== 'impassable';
+    return t && !isHighGround(x, y) && t !== 'ramp' && t !== 'impassable';
 }
 function adjacentToRamp(x, y) {
     for (let dy = -1; dy <= 1; dy++) {
@@ -1053,6 +1738,8 @@ function computeVisible(tickData, playerIdx) {
     const p = tickData.players[playerIdx];
     const hasOptics = p.upgrades && p.upgrades.indexOf('optics') >= 0;
     const opticsBonus = hasOptics ? (CONFIG.optics_bonus || 2) : 0;
+    // Older replays applied Optics to structures as well as units.
+    const structureOpticsBonus = CONFIG.optics_affects_structures === false ? 0 : opticsBonus;
 
     function addFrom(ox, oy, radius) {
         const onLow = isLowGround(ox, oy);
@@ -1073,7 +1760,7 @@ function computeVisible(tickData, playerIdx) {
         addFrom(u.pos[0], u.pos[1], r);
     }
     for (const s of p.structures) {
-        let r = (CONFIG.structure_vision[s.type] || 2) + opticsBonus;
+        let r = (CONFIG.structure_vision[s.type] || 2) + structureOpticsBonus;
         addFrom(s.pos[0], s.pos[1], r);
     }
     return visible;
@@ -1128,6 +1815,12 @@ function isResourceTerrain(t) {
     return t === 'resource_low' || t === 'resource_high' || t === 'resource';
 }
 
+function terrainDisplayName(t) {
+    if (t === 'resource_high') return 'resource on high ground';
+    if (t === 'resource_low') return 'resource on low ground';
+    return t.replaceAll('_', ' ');
+}
+
 function getResourceNodeAt(tickData, x, y) {
     if (!tickData || !tickData.resource_nodes) return null;
     for (const rn of tickData.resource_nodes) {
@@ -1179,8 +1872,9 @@ function drawTerrain(tickData) {
         }
     }
 
-    for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
+    const bounds = visibleMapCells();
+    for (let y = bounds.y0; y < bounds.y1; y++) {
+        for (let x = bounds.x0; x < bounds.x1; x++) {
             const t = map.terrain[y][x];
             const isResource = isResourceTerrain(t);
             const key = x + ',' + y;
@@ -1205,7 +1899,43 @@ function drawTerrain(tickData) {
     }
 }
 
-function drawStructure(s, playerIdx, tickData) {
+function pendingBuildSites(tickData, viewerGroup = null) {
+    // Plans come from persistent worker orders, not this tick's submitted actions.
+    // Never expose an enemy's intended build site through a player-view replay.
+    const occupied = new Set(tickData.players.flatMap(p => p.structures.map(s => s.pos.join(','))));
+    const seen = new Set();
+    const sites = [];
+    tickData.players.forEach((p, playerIdx) => {
+        if (viewerGroup && !viewerGroup.players.includes(p.id)) return;
+        for (const u of p.units) {
+            const order = u.order;
+            if (u.type !== 'worker' || !order || order.action !== 'build' || order.structure_id != null) continue;
+            const pos = order.position;
+            if (!order.structure_type || !Array.isArray(pos) || pos.length !== 2
+                || !pos.every(Number.isInteger) || pos[0] < 0 || pos[0] >= W || pos[1] < 0 || pos[1] >= H) continue;
+            const key = pos.join(',');
+            const planKey = `${p.id}:${order.structure_type}:${key}`;
+            if (occupied.has(key) || seen.has(planKey)) continue;
+            seen.add(planKey);
+            sites.push({playerIdx, type: order.structure_type, pos, build_progress: 0});
+        }
+    });
+    return sites;
+}
+
+function drawPendingBuilds(tickData, visible) {
+    const viewerGroup = fogView > 0 ? VISION_GROUPS[fogView - 1] : null;
+    for (const site of pendingBuildSites(tickData, viewerGroup)) {
+        if (visible && !visible.has(site.pos.join(','))) continue;
+        drawStructure(site, site.playerIdx, tickData, true);
+    }
+}
+
+function drawStructure(s, playerIdx, tickData, isPlanned = false) {
+    if (!cellInViewport(s.pos)) return;
+    ctx.save();
+    // Same dashed foundation glyph, but much fainter until a worker places it.
+    if (isPlanned) ctx.globalAlpha *= 0.2;
     const [x, y] = s.pos;
     const px = x * CELL, py = y * CELL;
     const isBuilding = s.build_progress !== null;
@@ -1241,7 +1971,7 @@ function drawStructure(s, playerIdx, tickData) {
         ctx.textBaseline = 'middle';
         ctx.fillText(STRUCT_LETTERS[s.type] || '?', px + CELL / 2, py + CELL / 2);
     }
-    if (s.hp < s.max_hp) {
+    if (!isPlanned && s.hp < s.max_hp) {
         const ratio = Math.max(0, s.hp / s.max_hp);
         const barW = CELL - 4;
         ctx.fillStyle = '#21262d';
@@ -1249,7 +1979,7 @@ function drawStructure(s, playerIdx, tickData) {
         ctx.fillStyle = ratio > 0.5 ? '#3fb950' : ratio > 0.25 ? '#d29922' : '#f85149';
         ctx.fillRect(px + 2, py + CELL - 4, barW * ratio, 3);
     }
-    if (isExtractor) {
+    if (!isPlanned && isExtractor) {
         const nodeData = (s.node_reserve !== undefined && s.node_max_reserve !== undefined)
             ? { reserve: s.node_reserve, max_reserve: s.node_max_reserve }
             : getResourceNodeAt(tickData, x, y);
@@ -1258,9 +1988,11 @@ function drawStructure(s, playerIdx, tickData) {
             drawResourceDepletionBar(x, y, nodeData.reserve, nodeData.max_reserve, barOffset);
         }
     }
+    ctx.restore();
 }
 
 function drawUnit(u, playerIdx) {
+    if (!cellInViewport(u.pos)) return;
     const [x, y] = u.pos;
     const cx = x * CELL + CELL / 2;
     const cy = y * CELL + CELL / 2;
@@ -1320,38 +2052,772 @@ function drawUnit(u, playerIdx) {
     }
 }
 
-function drawOrbitalStrike(s) {
+// =========================================================================
+// Orbital strike visuals (replay viewer only; game state is untouched)
+// =========================================================================
+// Ground layers (scorch, hazard zone) are tick-derived and drawn on #map under
+// units, so fog dims them. Animated layers (reticle, beam, fireball) run on the
+// #fx overlay with a requestAnimationFrame loop that only lives while a strike
+// is on screen. Strikes are shown in every fog view as a replay aid, although
+// in-game enemies only learn that a strike is coming, not its target or its
+// designating scout (the scout→target line is drawn only for spectators and the
+// launcher's side). Cancelled strikes (designator killed) never impact. Damage
+// lands on the impact tick only. After leaving that tick, the beam fades in
+// real time without new impacts, alerts or per-tick rumble.
+const STRIKE_RADIUS = Number.isInteger(CONFIG.orbital_strike_radius) ? CONFIG.orbital_strike_radius : 1;  // 1 = 3×3 blast zone
+const STRIKE_CANCEL_TICKS = 2;      // ticks a cancelled strike stays on the HUD
+const SCORCH_TICKS = 15;            // ticks the crater stays on the ground
+const SCORCH_MOLTEN_TICKS = 3;      // initial molten-ground appearance; independent of the beam
+const FX_IMPACT_MS = 1400;
+const FX_BEAM_DROP_MS = 90;
+const FX_BEAM_FADE_MS = 1200;       // smooth fade starting immediately after leaving the impact tick
+const FX_POP_MS = 180;
+const FX_FLASH_MS = 150;
+const FX_FLASH_ALPHA = 0.3;
+const FX_FLASH_GAP_MS = 300;        // at most one full-map flash per 300ms
+const FX_SHAKE_MS = 500;
+const FX_SHAKE_PX = 6;
+const FX_REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const FX_DEBRIS = FX_REDUCED ? 20 : 64;
+const FX_SMOKE = FX_REDUCED ? 4 : 12;
+const FIRE_COLORS = ['#ffffff', '#ff7b72', '#f85149', '#da3633', '#ff7b72', '#f85149'];
+const STRIKE_PULSE_MS = { 5: 1400, 4: 1150, 3: 900, 2: 700, 1: 500 };
+
+/** Stable per-strike key; the countdown drops by 1 per tick, so impact tick is derivable. */
+function strikeKey(s, tickIdx) {
+    return `${s.owner}|${s.pos[0]},${s.pos[1]}|${tickIdx + s.ticks_remaining}`;
+}
+
+function buildStrikeTracks() {
+    const tracks = new Map();
+    REPLAY.ticks.forEach((t, i) => {
+        for (const s of (t.orbital_strikes || [])) {
+            const key = strikeKey(s, i);
+            let tr = tracks.get(key);
+            if (!tr) {
+                tr = {
+                    owner: s.owner, pos: s.pos, launchTick: i, launchCountdown: s.ticks_remaining,
+                    impactTick: i + s.ticks_remaining, impacted: false, lastTick: i, lastRemaining: s.ticks_remaining,
+                    cancelled: false, cancelTick: null,
+                };
+                tracks.set(key, tr);
+            }
+            tr.launchCountdown = Math.max(tr.launchCountdown, s.ticks_remaining);
+            tr.lastTick = i;
+            tr.lastRemaining = s.ticks_remaining;
+            if (s.cancelled) {
+                if (!tr.cancelled) tr.cancelTick = i;
+                tr.cancelled = true;
+            } else if (s.ticks_remaining === 0) {
+                tr.impacted = true;
+            }
+        }
+    });
+    // Older replays drop the strike after T-1 and resolve it on the next tick.
+    for (const tr of tracks.values()) {
+        if (!tr.impacted && !tr.cancelled && tr.lastRemaining === 1 && tr.lastTick + 1 < REPLAY.ticks.length) tr.impacted = true;
+    }
+    return tracks;
+}
+
+const STRIKE_TRACKS = buildStrikeTracks();
+const STRIKE_IMPACTS = [...STRIKE_TRACKS.values()].filter(tr => tr.impacted);
+const STRIKE_CANCELS = [...STRIKE_TRACKS.values()].filter(tr => tr.cancelled);
+
+function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+}
+
+/** Small seeded PRNG so each impact's debris looks the same on every rewatch. */
+function mulberry32(seed) {
+    return function () {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = seed;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+/** Cheap deterministic noise in [0, 1) for looping procedural particles. */
+function noise(n) {
+    const v = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return v - Math.floor(v);
+}
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function easeOutCubic(p) { return 1 - Math.pow(1 - clamp01(p), 3); }
+
+/** Live (not cancelled) strikes on the current tick. */
+function currentStrikes() {
+    const t = REPLAY.ticks[currentTick];
+    return ((t && t.orbital_strikes) || []).filter(s => !s.cancelled);
+}
+
+/** Whether the current fog view may see a strike's designating scout (spectator or launcher's side). */
+function designatorShown(s) {
+    if (fogView <= 0) return true;
+    const group = VISION_GROUPS[fogView - 1];
+    return !!(group && group.players.includes(s.owner));
+}
+
+/** Dashed line from the designating scout to the strike target. */
+function drawDesignatorLine(s) {
+    if (!s.designator_pos || !designatorShown(s)) return;
+    const [sx, sy] = cellCenter(s.designator_pos[0], s.designator_pos[1]);
+    const [tx, ty] = cellCenter(s.pos[0], s.pos[1]);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 64, 64, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeRect(sx - CELL / 2 + 1.5, sy - CELL / 2 + 1.5, CELL - 3, CELL - 3);
+    ctx.restore();
+}
+
+/** 0 at launch (T-5) → 1 at T-1. */
+function strikeUrgency(s, tickIdx) {
+    const tr = STRIKE_TRACKS.get(strikeKey(s, tickIdx));
+    const total = tr ? tr.launchCountdown : 5;
+    if (total <= 1) return 1;
+    return clamp01(1 - (s.ticks_remaining - 1) / (total - 1));
+}
+
+function drawStrikeScorch(tickIdx) {
+    const R = STRIKE_RADIUS;
+    const zs = (2 * R + 1) * CELL;
+    for (const tr of STRIKE_IMPACTS) {
+        const age = tickIdx - tr.impactTick;
+        if (age < 0 || age > SCORCH_TICKS) continue;
+        const fade = 1 - age / (SCORCH_TICKS + 1);
+        const [x, y] = tr.pos;
+        const cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
+        const rand = mulberry32(hashStr(`scorch|${tr.owner}|${x},${y}|${tr.impactTick}`));
+        ctx.save();
+        // Charred ground, darker at the center.
+        ctx.fillStyle = `rgba(6, 5, 4, ${0.45 * fade})`;
+        ctx.fillRect((x - R) * CELL, (y - R) * CELL, zs, zs);
+        ctx.fillStyle = `rgba(6, 5, 4, ${0.3 * fade})`;
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+        // Soot speckles spill past the zone edge so the crater isn't a hard square.
+        for (let i = 0; i < 28; i++) {
+            const ang = rand() * Math.PI * 2;
+            const dist = Math.pow(rand(), 0.6) * 1.9 * CELL;
+            const size = 2 + Math.floor(rand() * 3);
+            ctx.fillStyle = `rgba(10, 8, 6, ${0.65 * fade})`;
+            ctx.fillRect(Math.round(cx + Math.cos(ang) * dist), Math.round(cy + Math.sin(ang) * dist), size, size);
+        }
+        // Preserve the ground's molten/ember/ash progression independently of the beam.
+        const molten = age <= SCORCH_MOLTEN_TICKS;
+        const embers = !molten && age <= SCORCH_MOLTEN_TICKS + 3;
+        const palette = molten ? ['#ffffff', '#ffd700', '#ff7b72']
+            : embers ? ['#f85149', '#a40e26', '#d29922', '#5c4a1a']
+            : ['#30363d', '#484f58'];
+        if (molten) {
+            const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 2.2 * CELL);
+            g.addColorStop(0, 'rgba(255, 200, 100, 0.8)');
+            g.addColorStop(0.45, 'rgba(248, 81, 73, 0.4)');
+            g.addColorStop(1, 'rgba(248, 81, 73, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(cx - 2.2 * CELL, cy - 2.2 * CELL, 4.4 * CELL, 4.4 * CELL);
+        }
+        const emberAlpha = molten ? 0.95 : embers ? 0.85 * fade : 0.7 * fade;
+        for (let i = 0; i < 16; i++) {
+            const ang = rand() * Math.PI * 2;
+            const dist = Math.pow(rand(), 0.8) * 1.3 * CELL;
+            const size = 2 + Math.floor(rand() * 2);
+            ctx.globalAlpha = emberAlpha;
+            ctx.fillStyle = palette[Math.floor(rand() * palette.length)];
+            ctx.fillRect(Math.round(cx + Math.cos(ang) * dist), Math.round(cy + Math.sin(ang) * dist), size, size);
+        }
+        ctx.restore();
+    }
+}
+
+/** Static hazard marking under units while a strike counts down. */
+function drawStrikeGroundZone(s, tickIdx) {
+    const u = strikeUrgency(s, tickIdx);
     const [x, y] = s.pos;
-    const phase = (Date.now() / 200) % (Math.PI * 2);
-    const patchAlpha = 0.18 + 0.10 * Math.sin(phase);
-    // Light red translucent patches on each cell in the 3×3 blast zone.
-    for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-            ctx.fillStyle = `rgba(255, 64, 64, ${patchAlpha})`;
-            ctx.fillRect((x + dx) * CELL, (y + dy) * CELL, CELL, CELL);
+    const zs = (2 * STRIKE_RADIUS + 1) * CELL;
+    const zx = (x - STRIKE_RADIUS) * CELL, zy = (y - STRIKE_RADIUS) * CELL;
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 215, 0, ${0.10 + 0.14 * u})`;
+    ctx.fillRect(zx, zy, zs, zs);
+    ctx.beginPath();
+    ctx.rect(zx, zy, zs, zs);
+    ctx.clip();
+    ctx.strokeStyle = `rgba(210, 153, 34, ${0.16 + 0.14 * u})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let k = -zs; k < zs; k += 10) {
+        ctx.moveTo(zx + k, zy + zs);
+        ctx.lineTo(zx + k + zs, zy);
+    }
+    ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255, 215, 0, 0.85)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(zx + 0.5, zy + 0.5, zs - 1, zs - 1);
+}
+
+// ---- Animated overlay (#fx) -------------------------------------------------
+const FX = {
+    raf: 0,
+    pops: new Map(),    // strike key -> { remaining, at, from, to } reticle margin easing (cells)
+    impacts: [],        // live one-shot blast animations
+    burns: new Map(),   // strike key -> { tr, start, drop, offAt, seed } impact beam, then timed fade
+    lastFlashAt: -1e9,
+};
+
+function trackKey(tr) {
+    return `${tr.owner}|${tr.pos[0]},${tr.pos[1]}|${tr.impactTick}`;
+}
+
+/** Reticle bracket margin (cells) outside the zone: wide at launch, tight at T-1. */
+function reticleTargetMargin(s, tickIdx) {
+    return 1.5 - 1.25 * strikeUrgency(s, tickIdx);
+}
+
+function reticleMarginAt(pop, now) {
+    const p = easeOutCubic((now - pop.at) / FX_POP_MS);
+    return pop.from + (pop.to - pop.from) * p;
+}
+
+function spawnImpact(tr, now) {
+    const [x, y] = tr.pos;
+    const rand = mulberry32(hashStr(`fx|${tr.owner}|${x},${y}|${tr.impactTick}`));
+    const debris = [];
+    for (let i = 0; i < FX_DEBRIS; i++) {
+        const ang = rand() * Math.PI * 2;
+        const speed = 110 + rand() * 280;      // px/s
+        debris.push({
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            drag: 3 + rand() * 3,               // 1/s
+            size: 2 + Math.floor(rand() * 4),
+            delay: FX_BEAM_DROP_MS + rand() * 60,
+            life: 450 + rand() * 650,
+            color: FIRE_COLORS[Math.floor(rand() * FIRE_COLORS.length)],
+        });
+    }
+    const smoke = [];
+    for (let i = 0; i < FX_SMOKE; i++) {
+        smoke.push({
+            dx: (rand() - 0.5) * 2.4 * CELL,
+            dy: (rand() - 0.5) * 1.6 * CELL,
+            rise: 14 + rand() * 22,
+            drift: (rand() - 0.5) * 16,
+            size: 4 + Math.floor(rand() * 4),
+            delay: 250 + rand() * 350,
+            life: 600 + rand() * 450,
+            color: rand() < 0.5 ? '#484f58' : '#6e7681',
+        });
+    }
+    let flash = false;
+    if (!FX_REDUCED && now - FX.lastFlashAt >= FX_FLASH_GAP_MS) {
+        flash = true;
+        FX.lastFlashAt = now;
+    }
+    return { x, y, cx: x * CELL + CELL / 2, cy: y * CELL + CELL / 2, start: now, debris, smoke, flash };
+}
+
+/** Sync overlay state after the displayed tick (or fog view) changes. */
+function fxSync(prevTick) {
+    const now = performance.now();
+    const changed = currentTick !== prevTick;
+    // Only sequential playback keeps effects alive; steps back and jumps cancel them.
+    if (changed && currentTick - prevTick !== 1) {
+        FX.impacts = [];
+        FX.burns.clear();
+    }
+    if (changed) {
+        for (const tr of STRIKE_IMPACTS) {
+            const age = currentTick - tr.impactTick;
+            const key = trackKey(tr);
+            if (age === 0) {
+                FX.impacts.push(spawnImpact(tr, now));
+                FX.burns.set(key, { tr, start: now, drop: true, offAt: null, seed: hashStr(key) % 997 });
+            } else if (age > 0) {
+                // Only an already-visible impact can fade; seeking past it does not recreate a beam.
+                const b = FX.burns.get(key);
+                if (b && b.offAt === null) b.offAt = now;
+            }
         }
     }
-    // Solid red outline around the full 3×3.
-    ctx.strokeStyle = '#ff2020';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(
-        (x - 1) * CELL + 0.5,
-        (y - 1) * CELL + 0.5,
-        3 * CELL - 1,
-        3 * CELL - 1
-    );
-    const cx = x * CELL + CELL / 2;
-    const cy = y * CELL + CELL / 2;
-    ctx.fillStyle = '#ff2020';
-    ctx.font = 'bold 12px monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(s.ticks_remaining), cx, cy);
+    const live = new Set();
+    for (const s of currentStrikes()) {
+        if (s.ticks_remaining <= 0) continue;
+        const key = strikeKey(s, currentTick);
+        live.add(key);
+        const target = reticleTargetMargin(s, currentTick);
+        const pop = FX.pops.get(key);
+        if (!pop) {
+            FX.pops.set(key, { remaining: s.ticks_remaining, at: now, from: target + 1.5, to: target });
+        } else if (pop.remaining !== s.ticks_remaining) {
+            FX.pops.set(key, { remaining: s.ticks_remaining, at: now, from: reticleMarginAt(pop, now), to: target });
+        }
+    }
+    for (const key of [...FX.pops.keys()]) {
+        if (!live.has(key)) FX.pops.delete(key);
+    }
+    fxEnsureLoop();
+}
+
+function fxEnsureLoop() {
+    if (!FX.raf) FX.raf = requestAnimationFrame(fxFrame);
+}
+
+function fxFrame(now) {
+    FX.raf = 0;
+    syncMapCanvasSize();
+    beginMapFrame(fxCtx, fxCanvas);
+    let countdowns = 0;
+    for (const s of currentStrikes()) {
+        if (s.ticks_remaining > 0) {
+            drawCountdownFx(s, now);
+            countdowns++;
+        }
+    }
+    for (const [key, b] of FX.burns) {
+        if (b.offAt !== null && now >= b.offAt + FX_BEAM_FADE_MS) FX.burns.delete(key);
+    }
+    for (const b of FX.burns.values()) drawBurnFx(b, now);
+    FX.impacts = FX.impacts.filter(imp => now - imp.start < FX_IMPACT_MS);
+    for (const imp of FX.impacts) drawImpactFx(imp, now);
+    applyShake(now);
+    if (countdowns || FX.impacts.length || FX.burns.size) fxEnsureLoop();
+    else mapStage.style.transform = '';
+}
+
+function strokeBrackets(c, cx, cy, r, arm) {
+    c.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const px = cx + sx * r, py = cy + sy * r;
+        c.moveTo(px - sx * arm, py);
+        c.lineTo(px, py);
+        c.lineTo(px, py - sy * arm);
+    }
+    c.stroke();
+}
+
+function drawCountdownFx(s, now) {
+    const c = fxCtx;
+    const key = strikeKey(s, currentTick);
+    const u = strikeUrgency(s, currentTick);
+    const [x, y] = s.pos;
+    const cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
+    const half = (STRIKE_RADIUS + 0.5) * CELL;
+    const freq = 1.2 + 2.8 * u;                  // Hz, faster as impact nears
+    const pulse = 0.5 + 0.5 * Math.sin(now / 1000 * freq * Math.PI * 2);
+    const cw = W * CELL, ch = H * CELL;
+    c.save();
+
+    // Marching full-map crosshair through the target (gap around the zone).
+    const gap = half + 2 * CELL;
+    c.strokeStyle = `rgba(255, 215, 0, ${0.12 + 0.1 * u})`;
+    c.lineWidth = 1;
+    c.setLineDash([2, 4]);
+    c.lineDashOffset = -now / 60;
+    c.beginPath();
+    c.moveTo(0, cy + 0.5); c.lineTo(cx - gap, cy + 0.5);
+    c.moveTo(cx + gap, cy + 0.5); c.lineTo(cw, cy + 0.5);
+    c.moveTo(cx + 0.5, 0); c.lineTo(cx + 0.5, cy - gap);
+    c.moveTo(cx + 0.5, cy + gap); c.lineTo(cx + 0.5, ch);
+    c.stroke();
+    c.setLineDash([]);
+
+    // Pulsing hazard light over the zone (kept faint so units stay readable).
+    c.fillStyle = `rgba(255, 215, 0, ${(0.05 + 0.11 * pulse) * (0.6 + 0.4 * u)})`;
+    c.fillRect(cx - half, cy - half, half * 2, half * 2);
+
+    // Corner-bracket reticle contracting toward the zone.
+    const pop = FX.pops.get(key);
+    const margin = pop ? reticleMarginAt(pop, now) : reticleTargetMargin(s, currentTick);
+    const r = Math.round(half + margin * CELL);
+    const arm = Math.round(CELL * 0.6);
+    c.lineCap = 'square';
+    c.strokeStyle = `rgba(255, 215, 0, ${0.2 + 0.2 * pulse})`;
+    c.lineWidth = 4;
+    strokeBrackets(c, cx, cy, r, arm);
+    c.strokeStyle = s.ticks_remaining <= 1 ? '#fff1a8' : '#ffd700';
+    c.lineWidth = 2;
+    strokeBrackets(c, cx, cy, r, arm);
+
+    // T-1: flickering guide laser from orbit down to the target.
+    if (s.ticks_remaining <= 1) {
+        const flicker = 0.55 + 0.45 * Math.sin(now / 23) * Math.sin(now / 61);
+        c.fillStyle = `rgba(255, 215, 0, ${0.22 * flicker})`;
+        c.fillRect(cx - 4, 0, 9, cy);
+        c.fillStyle = `rgba(255, 241, 168, ${0.85 * flicker})`;
+        c.fillRect(cx - 1, 0, 2, cy);
+        const dot = 3 + Math.round(2 * pulse);
+        c.fillStyle = pulse > 0.5 ? '#ffffff' : '#ffd700';
+        c.fillRect(cx - Math.floor(dot / 2), cy - Math.floor(dot / 2), dot, dot);
+    }
+
+    // Owner + countdown chip just outside the reticle; pops on each tick.
+    const owner = `P${s.owner}`;
+    const label = `T-${s.ticks_remaining}`;
+    c.font = 'bold 11px monospace';
+    const ownerW = c.measureText(owner).width;
+    const labelW = c.measureText(label).width;
+    const padX = 4, gapW = 5, chipH = 14;
+    const chipW = Math.ceil(ownerW + gapW + labelW + padX * 2);
+    let chipY = cy - r - chipH / 2 - 5;
+    if (chipY - chipH / 2 < 2) chipY = cy + r + chipH / 2 + 5;
+    const chipX = Math.max(chipW / 2 + 2, Math.min(cw - chipW / 2 - 2, cx));
+    const popP = pop ? (now - pop.at) / FX_POP_MS : 1;
+    const scale = 1 + 0.8 * (1 - easeOutCubic(popP));
+    c.translate(Math.round(chipX), Math.round(chipY));
+    c.scale(scale, scale);
+    c.fillStyle = 'rgba(13, 17, 23, 0.88)';
+    c.fillRect(-chipW / 2, -chipH / 2, chipW, chipH);
+    c.strokeStyle = '#ffd700';
+    c.lineWidth = 1;
+    c.strokeRect(-chipW / 2 + 0.5, -chipH / 2 + 0.5, chipW - 1, chipH - 1);
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillStyle = playerColorForOwner(s.owner);
+    c.fillText(owner, -chipW / 2 + padX, 1);
+    c.fillStyle = '#ffd700';
+    c.fillText(label, -chipW / 2 + padX + ownerW + gapW, 1);
+    c.restore();
+}
+
+/** One glow layer of the beam: horizontal falloff from the center line. */
+function beamLayer(c, cx, bottom, halfW, rgb, alpha) {
+    if (halfW < 0.5 || alpha <= 0) return;
+    const g = c.createLinearGradient(cx - halfW, 0, cx + halfW, 0);
+    g.addColorStop(0, `rgba(${rgb}, 0)`);
+    g.addColorStop(0.5, `rgba(${rgb}, ${alpha})`);
+    g.addColorStop(1, `rgba(${rgb}, 0)`);
+    c.fillStyle = g;
+    c.fillRect(cx - halfW, 0, halfW * 2, bottom);
+}
+
+/** Looping phase for procedural particle n: returns { p in [0,1), loop }. */
+function loopPhase(n, now, minMs, spanMs) {
+    const period = minMs + noise(n) * spanMs;
+    const phase = (now + noise(n + 1) * period) / period;
+    const loop = Math.floor(phase);
+    return { p: phase - loop, loop };
+}
+
+function beamOpacity(b, now) {
+    return b.offAt === null ? 1 : 1 - clamp01((now - b.offAt) / FX_BEAM_FADE_MS);
+}
+
+/** Hold the impact beam at T+0, then smoothly fade it in real time. Visual only. */
+function drawBurnFx(b, now) {
+    const c = fxCtx;
+    const [x, y] = b.tr.pos;
+    const cx = x * CELL + CELL / 2, cy = y * CELL + CELL / 2;
+    const t = Math.max(0, now - b.start);
+    const k = beamOpacity(b, now);
+    if (k <= 0) return;
+    const drop = b.drop ? clamp01(t / FX_BEAM_DROP_MS) : 1;
+    const bottom = cy * drop;
+    const landed = drop >= 1;
+    const flick = 1 + 0.12 * Math.sin(now / 31 + b.seed) + 0.07 * Math.sin(now / 13);
+    const surge = b.drop ? 1 + 0.6 * Math.exp(-Math.max(0, t - FX_BEAM_DROP_MS) / 200) : 1;
+    const wk = 0.75 + 0.25 * k;                    // keep its shape as brightness fades
+    c.save();
+
+    // Smoke column rising off the zone (normal blending, under the fire).
+    for (let i = 0; i < 16; i++) {
+        const n = i * 23 + b.seed;
+        const { p, loop } = loopPhase(n, now, 900, 700);
+        const sx = cx + (noise(n + loop * 5) - 0.5) * 2.8 * CELL + p * 12 * (noise(n + 9) - 0.5);
+        const sy = cy + (noise(n + loop * 3 + 2) - 0.3) * CELL - p * 2.4 * CELL;
+        const size = Math.round(4 + 6 * p);
+        c.globalAlpha = 0.4 * Math.sin(Math.PI * p) * k;
+        c.fillStyle = noise(n + 4) < 0.5 ? '#484f58' : '#30363d';
+        c.fillRect(Math.round(sx - size / 2), Math.round(sy - size / 2), size, size);
+    }
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'lighter';
+
+    // Beam column: red haze and band, coral glow, white-hot core.
+    beamLayer(c, cx, bottom, 2.4 * CELL * flick * surge * wk, '248, 81, 73', 0.4 * k);
+    beamLayer(c, cx, bottom, 1.1 * CELL * flick * surge * wk, '255, 123, 114', 0.8 * k);
+    const hot = 8 * flick * surge * Math.max(wk, 0.12);
+    c.fillStyle = `rgba(248, 81, 73, ${0.85 * k})`;
+    c.fillRect(cx - hot, 0, hot * 2, bottom);
+    const core = Math.max(1, Math.round(6 * surge * Math.max(k, 0.25)));
+    c.fillStyle = `rgba(255, 255, 255, ${k})`;
+    c.fillRect(cx - Math.floor(core / 2), 0, core, bottom);
+    // Orbital source flare along the top edge.
+    c.fillStyle = `rgba(248, 81, 73, ${0.6 * k})`;
+    c.fillRect(cx - 3.5 * CELL * wk, 0, 7 * CELL * wk, 2);
+    c.fillStyle = `rgba(255, 255, 255, ${0.7 * k})`;
+    c.fillRect(cx - 1.5 * CELL * wk, 0, 3 * CELL * wk, 1);
+
+    if (landed) {
+        // Energy pulses racing down the beam.
+        for (let i = 0; i < 7; i++) {
+            const py = (now * 0.8 + i * (cy / 7) + b.seed) % cy;
+            c.fillStyle = `rgba(255, 255, 255, ${0.5 * k})`;
+            c.fillRect(Math.round(cx - hot * 1.7), Math.round(py), Math.round(hot * 3.4), 3);
+        }
+
+        // Ground contact glow.
+        const gr = CELL * 2.8 * (0.9 + 0.1 * Math.sin(now / 45)) * (0.4 + 0.6 * k) * surge;
+        const g = c.createRadialGradient(cx, cy, 0, cx, cy, gr);
+        g.addColorStop(0, `rgba(255, 255, 255, ${0.95 * k})`);
+        g.addColorStop(0.22, `rgba(248, 81, 73, ${0.75 * k})`);
+        g.addColorStop(0.6, `rgba(255, 123, 114, ${0.35 * k})`);
+        g.addColorStop(1, 'rgba(248, 81, 73, 0)');
+        c.fillStyle = g;
+        c.fillRect(cx - gr, cy - gr, gr * 2, gr * 2);
+
+        // Flames licking up from every cell of the zone.
+        for (let dy = -STRIKE_RADIUS; dy <= STRIKE_RADIUS; dy++) {
+            for (let dx = -STRIKE_RADIUS; dx <= STRIKE_RADIUS; dx++) {
+                const x0 = (x + dx) * CELL, y0 = (y + dy) * CELL;
+                for (let i = 0; i < 4; i++) {
+                    const n = (dx + 2) * 131 + (dy + 2) * 17 + i * 5 + b.seed;
+                    const { p, loop } = loopPhase(n, now, 360, 320);
+                    const size = Math.max(1, Math.round(4 * (1 - p)));
+                    c.globalAlpha = k * (1 - p);
+                    c.fillStyle = p < 0.25 ? '#ffffff' : p < 0.5 ? '#ff7b72' : p < 0.75 ? '#f85149' : '#da3633';
+                    c.fillRect(Math.round(x0 + 3 + noise(n + loop * 13) * (CELL - 6)), Math.round(y0 + CELL - 2 - p * CELL * 0.9), size, size);
+                }
+            }
+        }
+        c.globalAlpha = 1;
+
+        // Secondary explosions popping across the zone.
+        const slotMs = 180;
+        const slot = Math.floor(now / slotMs);
+        for (let j = 0; j < 2; j++) {
+            const sl = slot - j;
+            const p = (now - sl * slotMs) / 320;
+            if (p < 0 || p >= 1) continue;
+            const ex = cx + (noise(sl * 3 + b.seed) - 0.5) * 3.2 * CELL;
+            const ey = cy + (noise(sl * 3 + 1 + b.seed) - 0.5) * 3.2 * CELL;
+            const er = CELL * (0.3 + 0.9 * easeOutCubic(p));
+            const eg = c.createRadialGradient(ex, ey, 0, ex, ey, er);
+            eg.addColorStop(0, `rgba(255, 255, 255, ${(1 - p) * k})`);
+            eg.addColorStop(0.4, `rgba(248, 81, 73, ${0.8 * (1 - p) * k})`);
+            eg.addColorStop(1, 'rgba(248, 81, 73, 0)');
+            c.fillStyle = eg;
+            c.fillRect(ex - er, ey - er, er * 2, er * 2);
+        }
+
+        // Sparks spraying out along the ground.
+        for (let i = 0; i < 32; i++) {
+            const n = i * 17 + b.seed;
+            const { p, loop } = loopPhase(n, now, 350, 300);
+            const ang = noise(n + loop * 7) * Math.PI * 2;
+            const dist = (0.6 + 3.4 * noise(n + loop * 11 + 5)) * CELL * easeOutCubic(p);
+            const sz = p < 0.5 ? 3 : 2;
+            c.globalAlpha = k * (1 - p);
+            c.fillStyle = noise(n + 3) < 0.5 ? '#ff7b72' : '#ffffff';
+            c.fillRect(Math.round(cx + Math.cos(ang) * dist), Math.round(cy + Math.sin(ang) * dist), sz, sz);
+        }
+        c.globalAlpha = 1;
+    }
+
+    c.restore();
+}
+
+function drawImpactFx(imp, now) {
+    const c = fxCtx;
+    const t = Math.max(0, now - imp.start);
+    const { cx, cy } = imp;
+    const cw = W * CELL, ch = H * CELL;
+    const half = (STRIKE_RADIUS + 0.5) * CELL;
+    const hit = t - FX_BEAM_DROP_MS;             // ms since the beam reached the ground
+    c.save();
+
+    // Warm full-map flash (rate-limited; skipped with reduced motion).
+    if (imp.flash && hit >= 0 && hit < FX_FLASH_MS) {
+        c.fillStyle = `rgba(255, 228, 224, ${FX_FLASH_ALPHA * (1 - hit / FX_FLASH_MS)})`;
+        c.fillRect(0, 0, cw, ch);
+    }
+
+    // Smoke first (normal blending) so the fire reads on top of it.
+    for (const p of imp.smoke) {
+        const ts = t - p.delay;
+        if (ts < 0 || ts > p.life) continue;
+        const q = ts / p.life;
+        const size = Math.round(p.size * (1 + q));
+        c.globalAlpha = 0.4 * Math.sin(Math.PI * q);
+        c.fillStyle = p.color;
+        c.fillRect(Math.round(cx + p.dx + p.drift * q - size / 2), Math.round(cy + p.dy - p.rise * q - size / 2), size, size);
+    }
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'lighter';
+
+    if (hit >= 0) {
+        // Blast-zone cells flash white/red as crisp squares.
+        if (hit < 250) {
+            const a = 1 - hit / 250;
+            c.fillStyle = `rgba(248, 81, 73, ${0.7 * a})`;
+            c.fillRect(cx - half, cy - half, half * 2, half * 2);
+            c.fillStyle = `rgba(255, 255, 255, ${0.8 * a})`;
+            c.fillRect(cx - CELL / 2, cy - CELL / 2, CELL, CELL);
+        }
+
+        // Fireball.
+        const fp = hit / 800;
+        if (fp < 1) {
+            const radius = CELL * (0.6 + 2.6 * easeOutCubic(fp));
+            const a = fp < 0.4 ? 1 : 1 - (fp - 0.4) / 0.6;
+            const g = c.createRadialGradient(cx, cy, 0, cx, cy, radius);
+            g.addColorStop(0, `rgba(255, 255, 255, ${a})`);
+            g.addColorStop(0.3, `rgba(248, 81, 73, ${0.9 * a})`);
+            g.addColorStop(0.65, `rgba(255, 123, 114, ${0.6 * a})`);
+            g.addColorStop(1, 'rgba(248, 81, 73, 0)');
+            c.fillStyle = g;
+            c.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+        }
+
+        // Horizontal/vertical flare streaks at the moment of impact.
+        if (hit < 300) {
+            const a = 1 - hit / 300;
+            const len = CELL * (3 + 6 * easeOutCubic(hit / 300));
+            c.fillStyle = `rgba(248, 81, 73, ${0.55 * a})`;
+            c.fillRect(cx - len, cy - 1, len * 2, 2);
+            c.fillRect(cx - 1, cy - len * 0.6, 2, len * 1.2);
+            c.fillStyle = `rgba(255, 255, 255, ${0.8 * a})`;
+            c.fillRect(cx - len * 0.5, cy, len, 1);
+        }
+
+        // Two staggered shockwave rings.
+        for (let i = 0; i < 2; i++) {
+            const rp = (hit - i * 120) / 650;
+            if (rp < 0 || rp >= 1) continue;
+            c.strokeStyle = i === 0 ? `rgba(248, 81, 73, ${1 - rp})` : `rgba(255, 123, 114, ${0.8 * (1 - rp)})`;
+            c.lineWidth = 4 * (1 - rp) + 0.5;
+            c.beginPath();
+            c.arc(cx, cy, CELL * (i === 0 ? 4.5 : 3.5) * easeOutCubic(rp), 0, Math.PI * 2);
+            c.stroke();
+        }
+
+        // Pixel debris / embers with analytic drag: d = v/k * (1 - e^(-k t)).
+        for (const p of imp.debris) {
+            const tp = t - p.delay;
+            if (tp < 0 || tp > p.life) continue;
+            const q = tp / p.life;
+            const travel = (1 - Math.exp(-p.drag * tp / 1000)) / p.drag;
+            const size = Math.max(1, Math.round(p.size * (1 - 0.5 * q)));
+            c.globalAlpha = 1 - q * q;
+            c.fillStyle = p.color;
+            c.fillRect(Math.round(cx + p.vx * travel - size / 2), Math.round(cy + p.vy * travel - size / 2), size, size);
+        }
+        c.globalAlpha = 1;
+    }
+    c.globalCompositeOperation = 'source-over';
+
+    // Red edge pulse on the map frame.
+    if (imp.flash && hit >= 0 && hit < 500) {
+        c.strokeStyle = `rgba(248, 81, 73, ${0.6 * (1 - hit / 500)})`;
+        c.lineWidth = 3;
+        c.strokeRect(1.5, 1.5, cw - 3, ch - 3);
+    }
+    c.restore();
+}
+
+function applyShake(now) {
+    if (FX_REDUCED) return;
+    let amp = 0;
+    for (const imp of FX.impacts) {
+        const hit = now - imp.start - FX_BEAM_DROP_MS;
+        if (hit >= 0 && hit < FX_SHAKE_MS) amp = Math.max(amp, FX_SHAKE_PX * Math.pow(1 - hit / FX_SHAKE_MS, 2));
+    }
+    if (amp > 0.2) {
+        const ox = (Math.random() * 2 - 1) * amp;
+        const oy = (Math.random() * 2 - 1) * amp;
+        mapStage.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`;
+    } else if (mapStage.style.transform) {
+        mapStage.style.transform = '';
+    }
+}
+
+// ---- Warning banner --------------------------------------------------------
+let lastStrikeHudHtml = '';
+
+function strikeHudOverlaps(strikes, top, hudW, hudH) {
+    const stageW = mapStage.offsetWidth;
+    const left = (stageW - hudW) / 2, right = left + hudW, bottom = top + hudH;
+    const rect = canvas.getBoundingClientRect();
+    const stageRect = mapStage.getBoundingClientRect();
+    const scaleX = canvas.clientWidth / (W * CELL) * mapView.scale;
+    const scaleY = canvas.clientHeight / (H * CELL) * mapView.scale;
+    const reachX = (STRIKE_RADIUS + 3) * CELL * scaleX;
+    const reachY = (STRIKE_RADIUS + 3) * CELL * scaleY; // zone + reticle + chip
+    return strikes.some(s => {
+        const cx = (s.pos[0] * CELL + CELL / 2) * scaleX + rect.left + canvas.clientLeft - stageRect.left + mapView.x * canvas.clientWidth;
+        const cy = (s.pos[1] * CELL + CELL / 2) * scaleY + rect.top + canvas.clientTop - stageRect.top + mapView.y * canvas.clientHeight;
+        return cx + reachX > left && cx - reachX < right && cy + reachY > top && cy - reachY < bottom;
+    });
+}
+
+function updateStrikeHud(tickData) {
+    const group = fogView > 0 ? VISION_GROUPS[fogView - 1] : null;
+    // Damage occurs only at T+0; no post-impact banner accompanies the fading beam.
+    const entries = [];
+    for (const tr of STRIKE_IMPACTS) {
+        const age = currentTick - tr.impactTick;
+        if (age === 0) entries.push({ owner: tr.owner, pos: tr.pos, rem: 0, age, total: tr.launchCountdown });
+    }
+    for (const tr of STRIKE_CANCELS) {
+        const age = currentTick - tr.cancelTick;
+        if (age >= 0 && age <= STRIKE_CANCEL_TICKS) {
+            entries.push({ owner: tr.owner, pos: tr.pos, rem: tr.lastRemaining, age, total: tr.launchCountdown, cancelled: true });
+        }
+    }
+    for (const s of (tickData.orbital_strikes || [])) {
+        if (s.ticks_remaining <= 0 || s.cancelled) continue;
+        const tr = STRIKE_TRACKS.get(strikeKey(s, currentTick));
+        entries.push({ owner: s.owner, pos: s.pos, rem: s.ticks_remaining, age: null, total: tr ? tr.launchCountdown : 5 });
+    }
+    const rows = entries.map(e => {
+        const impact = e.age !== null && !e.cancelled;
+        const own = !!(group && group.players.includes(e.owner));
+        const state = e.cancelled ? 'cancelled' : impact ? 'impact' : own ? 'launched' : 'incoming';
+        const title = e.cancelled ? 'Orbital strike cancelled'
+            : impact ? 'Orbital strike impact' : own ? 'Orbital strike launched' : 'Orbital strike incoming';
+        let pips = '';
+        for (let i = 0; i < Math.max(1, e.total); i++) pips += `<span class="strike-pip${i < e.rem ? '' : ' off'}"></span>`;
+        const period = STRIKE_PULSE_MS[e.rem] || 500;
+        // Negative delay keeps the CSS pulse phase continuous when rows are rebuilt each tick.
+        const delay = -Math.round(performance.now() % period);
+        return `<div class="strike-row ${state}" style="--strike-pulse:${period}ms;--strike-delay:${delay}ms">`
+            + `<span class="strike-icon">⚠︎</span><span>${title}</span>`
+            + `<span class="strike-sep">·</span><span style="color:${playerColorForOwner(e.owner)}">P${e.owner}</span>`
+            + `<span class="strike-coord">→ (${e.pos[0]},${e.pos[1]})</span>`
+            + `<span class="strike-sep">·</span><span class="strike-t">${e.cancelled ? 'X' : impact ? 'T+' + e.age : 'T-' + e.rem}</span>`
+            + `<span class="strike-pips">${pips}</span></div>`;
+    });
+    const html = rows.join('');
+    const signature = html.replace(/--strike-delay:-?\d+ms/g, '');
+    if (signature === lastStrikeHudHtml) return;
+    lastStrikeHudHtml = signature;
+    strikeHud.innerHTML = html;
+    strikeHud.classList.remove('at-bottom');
+    if (!entries.length) return;
+    const hudW = strikeHud.offsetWidth, hudH = strikeHud.offsetHeight;
+    const bottomTop = mapStage.offsetHeight - 8 - hudH;
+    if (strikeHudOverlaps(entries, 8, hudW, hudH) && !strikeHudOverlaps(entries, bottomTop, hudW, hudH)) {
+        strikeHud.classList.add('at-bottom');
+    }
 }
 
 function drawFogOverlay(visible, exploredSet) {
-    for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
+    const bounds = visibleMapCells();
+    for (let y = bounds.y0; y < bounds.y1; y++) {
+        for (let x = bounds.x0; x < bounds.x1; x++) {
             const key = x + ',' + y;
             if (visible.has(key)) continue;
             if (exploredSet.has(key)) {
@@ -1380,33 +2846,40 @@ function arrowVisible(from, to, visible) {
     return visible.has(from[0] + ',' + from[1]) && visible.has(to[0] + ',' + to[1]);
 }
 
-function drawArrow(from, to, color) {
+function drawArrow(from, to, color, laneOffset = 0) {
     if (from[0] === to[0] && from[1] === to[1]) return;
-    const [x1, y1] = cellCenter(from[0], from[1]);
-    const [x2, y2] = cellCenter(to[0], to[1]);
+    let [x1, y1] = cellCenter(from[0], from[1]);
+    let [x2, y2] = cellCenter(to[0], to[1]);
     const angle = Math.atan2(y2 - y1, x2 - x1);
-    const headLen = Math.min(7, CELL * 0.32);
+    // Separate reciprocal arrows slightly so the two directions stay legible.
+    x1 -= Math.sin(angle) * laneOffset; x2 -= Math.sin(angle) * laneOffset;
+    y1 += Math.cos(angle) * laneOffset; y2 += Math.cos(angle) * laneOffset;
+    const headLen = Math.min(12, CELL * 0.6, Math.hypot(x2 - x1, y2 - y1) * 0.6);
+    const headHalfWidth = headLen * .28;
+    // A narrow dart with a notched tail makes the point unambiguous, while
+    // retaining the midpoint placement rather than covering the target sprite.
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const ux = Math.cos(angle), uy = Math.sin(angle);
+    const tipX = mx + ux * headLen / 2, tipY = my + uy * headLen / 2;
 
     ctx.save();
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.35;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(
-        x2 - headLen * Math.cos(angle - Math.PI / 6),
-        y2 - headLen * Math.sin(angle - Math.PI / 6)
-    );
-    ctx.lineTo(
-        x2 - headLen * Math.cos(angle + Math.PI / 6),
-        y2 - headLen * Math.sin(angle + Math.PI / 6)
-    );
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(mx - ux * headLen / 2 - uy * headHalfWidth, my - uy * headLen / 2 + ux * headHalfWidth);
+    ctx.lineTo(mx - ux * headLen * .22, my - uy * headLen * .22);
+    ctx.lineTo(mx - ux * headLen / 2 + uy * headHalfWidth, my - uy * headLen / 2 - ux * headHalfWidth);
     ctx.closePath();
+    ctx.strokeStyle = '#0d1117';
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fill();
     ctx.restore();
 }
@@ -1416,10 +2889,10 @@ function buildEntityMaps(tickData) {
     const structures = new Map();
     for (const p of tickData.players) {
         for (const u of p.units) {
-            units.set(u.id, { pos: u.pos, hp: u.hp, owner: p.id });
+            units.set(u.id, { ...u, owner: p.id, kind: 'unit' });
         }
         for (const s of p.structures) {
-            structures.set(s.id, { pos: s.pos, hp: s.hp, owner: p.id });
+            structures.set(s.id, { ...s, owner: p.id, kind: 'structure' });
         }
     }
     return { units, structures };
@@ -1523,14 +2996,63 @@ function resolveDeathOwner(tickIdx, deathAction) {
     return ent ? ent.owner : undefined;
 }
 
+function legacyNewDeathDetails(tickData, action, prev) {
+    // Older files can omit a unit born and removed in one tick. Recover its
+    // type only from an ID-specific loss alert or unambiguous production.
+    if (action.entity !== 'unit') return {};
+    const player = tickData.players.find(p => p.id === action.owner);
+    if (!player) return {};
+    const loss = (player.alerts || []).find(a => a.type === 'unit_lost' && a.msg.includes(action.entity_id));
+    let type = loss?.msg.match(/killed (\w+) /)?.[1];
+    if (!type) {
+        const produced = (player.alerts || []).filter(a => a.type === 'production_complete')
+            .map(a => a.msg.match(/^(\w+) produced at /)?.[1]).filter(Boolean);
+        for (const unit of player.units) {
+            if (!prev.units.has(unit.id)) {
+                const index = produced.indexOf(unit.type);
+                if (index >= 0) produced.splice(index, 1);
+            }
+        }
+        if (produced.length && new Set(produced).size === 1) type = produced[0];
+    }
+    if (!type) return {};
+    const priorPlayer = REPLAY.ticks[Math.max(0, REPLAY.ticks.indexOf(tickData) - 1)].players.find(p => p.id === player.id);
+    // Do not guess an unrecorded upgrade multiplier from current game rules.
+    const noPlating = !(player.upgrades || []).includes('plating');
+    const observedHP = new Set((priorPlayer?.units || []).filter(u => u.type === type).map(u => u.max_hp));
+    const maxHP = noPlating ? (CONFIG.unit_hp?.[type] ?? (observedHP.size === 1 ? [...observedHP][0] : undefined)) : undefined;
+    return {type, max_hp: maxHP};
+}
+
 function buildDeathEvents() {
     const events = REPLAY.ticks.map(() => []);
     for (let i = 0; i < REPLAY.ticks.length; i++) {
         const tickData = REPLAY.ticks[i];
+        const prev = i > 0 ? buildEntityMaps(REPLAY.ticks[i - 1]) : {units: new Map(), structures: new Map()};
         if (tickData.actions) {
             for (const a of tickData.actions) {
                 if (a.type === 'death' && a.pos) {
+                    const prior = a.snapshot || prev.units.get(a.entity_id) || prev.structures.get(a.entity_id) || legacyNewDeathDetails(tickData, a, prev);
+                    let order = prior.order;
+                    if (!a.snapshot) {
+                        // Old files store the pre-turn entity; apply a recorded,
+                        // accepted replacement order to describe its final turn.
+                        const owner = resolveDeathOwner(i, a);
+                        const orders = tickData.orders?.[String(owner)] || [];
+                        const failures = tickData.order_failures?.[String(owner)] || [];
+                        orders.forEach((raw, index) => {
+                            const ids = raw.unit_ids || raw.worker_ids || [raw.worker_id];
+                            if (!failures[index] && ids.includes(a.entity_id)
+                                && ['move', 'attack', 'hold', 'build', 'repair', 'harvest'].includes(raw.action)) order = raw;
+                        });
+                    }
                     events[i].push({
+                        ...prior,
+                        order,
+                        id: a.entity_id,
+                        kind: a.entity || prior.kind || 'unit',
+                        hp: 0,
+                        dead: true,
                         pos: a.pos,
                         owner: resolveDeathOwner(i, a),
                     });
@@ -1547,12 +3069,12 @@ function buildDeathEvents() {
         for (const [id, ent] of prev.units) {
             if (!curr.units.has(id)) {
                 const pos = moveDest.get(id) || ent.pos;
-                events[i].push({ pos, owner: ent.owner });
+                events[i].push({ ...ent, id, pos, hp: 0, dead: true });
             }
         }
         for (const [id, ent] of prev.structures) {
             if (!curr.structures.has(id)) {
-                events[i].push({ pos: ent.pos, owner: ent.owner });
+                events[i].push({ ...ent, id, hp: 0, dead: true });
             }
         }
     }
@@ -1561,11 +3083,73 @@ function buildDeathEvents() {
 
 const DEATH_EVENTS = buildDeathEvents();
 
+function deathsForTick(tickData) {
+    return DEATH_EVENTS[REPLAY.ticks.indexOf(tickData)] || [];
+}
+
+function entitiesForHover(tickData) {
+    return tickData.players.flatMap(p => [
+        ...p.units.map(u => ({...u, owner: p.id, kind: 'unit'})),
+        ...p.structures.map(s => ({...s, owner: p.id, kind: 'structure'})),
+    ]).concat(deathsForTick(tickData));
+}
+
+function entityActionHighlights(entity, tickData) {
+    const h = emptyHighlights();
+    (entity.kind === 'structure' ? h.structIds : h.unitIds).add(entity.id);
+    const o = entity.order || {};
+    const searching = o.action === 'attack' && o.searching;
+    for (const id of [searching ? null : o.target_id, o.extractor_id]) {
+        if (id) addEntityHighlight(h, tickData, id, true);
+    }
+    for (const pos of [o.target, o.position, entity.rally_point, searching ? o.last_seen_position : null]) {
+        if (pos) addCellHighlight(h, ...pos, true);
+    }
+    // Executed events also cover auto-fire, splash and a final shot on death.
+    for (const a of (TICK_ACTIONS[currentTick]?.attacks || [])) {
+        if (a.from[0] === entity.pos[0] && a.from[1] === entity.pos[1]) addCellHighlight(h, ...a.to, true);
+    }
+    // A structure's issued launch/rally target may not remain on its snapshot.
+    const orders = tickData.orders?.[String(entity.owner)] || [];
+    const failures = tickData.order_failures?.[String(entity.owner)] || [];
+    orders.forEach((raw, i) => {
+        if (!failures[i] && raw.structure_id === entity.id && raw.target) addCellHighlight(h, ...raw.target, true);
+    });
+    return h;
+}
+
+function entityTooltipHtml(e) {
+    const name = (e.type || e.kind).replaceAll('_', ' ');
+    const tag = e.dead ? `<span class="death-tag"><img src="${SPRITE_MANIFEST.death}" alt="">${e.kind === 'structure' ? 'Destroyed' : 'Dead'}</span>` : '';
+    let text = `P${e.owner} ${escapeAttr(name)} <span style="color:#8b949e">[${escapeAttr(e.id || '?')}]</span>: ${e.dead ? 0 : e.hp}/${e.max_hp ?? '?'} HP${tag}`;
+    if (e.order) {
+        const o = e.order;
+        const searching = o.action === 'attack' && o.searching;
+        let detail = searching ? 'search' : o.action;
+        if (o.target_id) detail += ` ${o.target_id}`;
+        if (searching && o.last_seen_position) detail += ` near (${o.last_seen_position.join(',')})`;
+        if (o.structure_type) detail += ` ${o.structure_type}`;
+        const pos = o.target || o.position;
+        if (pos) detail += ` → (${pos[0]},${pos[1]})`;
+        if (o.extractor_id) detail += ` ${o.returning ? 'return from' : 'to'} ${o.extractor_id}`;
+        text += ` [${escapeAttr(detail)}]`;
+    }
+    if (e.carrying) text += ` carrying:${e.carrying}`;
+    if (e.group) text += ` grp:${escapeAttr(e.group)}`;
+    if (e.build_progress != null) text += ` (building: ${e.build_progress}t)`;
+    if (e.node_reserve !== undefined) text += `<br>&nbsp;&nbsp;reserve: ${e.node_reserve}/${e.node_max_reserve}`;
+    if (e.production_queue?.length) text += '<br>&nbsp;&nbsp;queue: ' + e.production_queue.map(q => `${escapeAttr(q.type)}(${q.ticks_remaining}t)`).join(', ');
+    if (e.rally_point) text += `<br>&nbsp;&nbsp;rally: (${e.rally_point.join(',')})`;
+    if (e.cooldown) text += `<br>&nbsp;&nbsp;cooldown: ${e.cooldown}t`;
+    return text;
+}
+
 function drawDeathMarkers(tickIdx, visible) {
     if (!DEATH_SPRITE.loaded) return;
     const list = DEATH_EVENTS[tickIdx];
     if (!list || !list.length) return;
     for (const d of list) {
+        if (!cellInViewport(d.pos)) continue;
         if (!arrowVisible(d.pos, d.pos, visible)) continue;
         const [x, y] = d.pos;
         drawSpriteAt(DEATH_SPRITE, x, y);
@@ -1580,27 +3164,33 @@ function drawDeathMarkers(tickIdx, visible) {
 function drawActionArrows(tickIdx, visible) {
     const actions = TICK_ACTIONS[tickIdx];
     if (!actions) return;
+    const segments = new Set([...actions.moves, ...actions.attacks].map(a => `${a.from}|${a.to}`));
+    const offset = a => segments.has(`${a.to}|${a.from}`) ? 2.5 : 0;
     for (const m of actions.moves) {
         if (arrowVisible(m.from, m.to, visible)) {
-            drawArrow(m.from, m.to, MOVE_ARROW_COLOR);
+            drawArrow(m.from, m.to, MOVE_ARROW_COLOR, offset(m));
         }
     }
     for (const a of actions.attacks) {
         if (arrowVisible(a.from, a.to, visible)) {
-            drawArrow(a.from, a.to, ATTACK_ARROW_COLOR);
+            drawArrow(a.from, a.to, ATTACK_ARROW_COLOR, offset(a));
         }
     }
 }
 
 function render(tickData) {
     lastRenderedTickData = tickData;
-    drawMapOnly(tickData);
+    requestMapRender();
     updateUI(tickData);
 }
 
 function drawMapOnly(tickData) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    beginMapFrame(ctx, canvas);
     drawTerrain(tickData);
+    drawStrikeScorch(currentTick);
+    for (const s of (tickData.orbital_strikes || [])) {
+        if (s.ticks_remaining > 0 && !s.cancelled) drawStrikeGroundZone(s, currentTick);
+    }
 
     const fogPlayerIdx = fogView > 0 ? fogView - 1 : -1;
     let visible = null;
@@ -1609,6 +3199,7 @@ function drawMapOnly(tickData) {
         visible = computeVisibleForPlayer(tickData, fogPlayerIdx);
     }
 
+    drawPendingBuilds(tickData, visible);
     for (let i = 0; i < tickData.players.length; i++) {
         for (const u of tickData.players[i].units) {
             if (visible) {
@@ -1628,23 +3219,14 @@ function drawMapOnly(tickData) {
         }
     }
     drawDeathMarkers(currentTick, visible);
-    for (const s of tickData.orbital_strikes) {
-        if (visible) {
-            const key = s.pos[0] + ',' + s.pos[1];
-            if (!visible.has(key)) {
-                if (TEAM_MODE && TEAMS) {
-                    const viewTeam = TEAMS[fogPlayerIdx] || [];
-                    if (!viewTeam.includes(s.owner)) continue;
-                } else if (s.owner !== fogView) continue;
-            }
-        }
-        drawOrbitalStrike(s);
-    }
 
     if (visible) {
         drawFogOverlay(visible, explored[fogPlayerIdx]);
     }
 
+    for (const s of (tickData.orbital_strikes || [])) {
+        if (s.ticks_remaining > 0 && !s.cancelled) drawDesignatorLine(s);
+    }
     drawActionArrows(currentTick, visible);
     drawMapHighlights(tickData);
 }
@@ -1652,191 +3234,136 @@ function drawMapOnly(tickData) {
 // =========================================================================
 // UI helpers
 // =========================================================================
-function unitDetailWithOrders(units) {
-    const byType = {};
-    for (const u of units) {
-        if (!byType[u.type]) byType[u.type] = { total: 0, orders: {} };
-        byType[u.type].total++;
-        const act = (u.order && u.order.action) || 'idle';
-        byType[u.type].orders[act] = (byType[u.type].orders[act] || 0) + 1;
-    }
-    const parts = [];
-    for (const [type, info] of Object.entries(byType)) {
-        const label = type.replace('_', ' ');
-        const orderParts = Object.entries(info.orders)
-            .map(([a, c]) => `${c} ${a}`)
-            .join(', ');
-        parts.push(`<span>${info.total}x ${label} (${orderParts})</span>`);
-    }
-    return parts.join(' ') || '\u2014';
-}
-
-function workerCategory(w) {
-    const act = w.order ? w.order.action : null;
-    if (act === 'harvest') return w.order.returning ? 'returning' : 'toExt';
-    if (act === 'build' || act === 'repair') return 'building';
-    return 'idle';
-}
-
-function workersInCategory(workers, category) {
-    if (category === 'all') return workers;
-    if (category === 'carrying') return workers.filter(w => w.carrying > 0);
-    return workers.filter(w => workerCategory(w) === category);
-}
-
-function workerGroupHighlights(workers, tickData, category) {
+function groupHighlights(entities, kind) {
     const h = emptyHighlights();
-    for (const w of workersInCategory(workers, category)) {
-        h.unitIds.add(w.id);
-        const act = w.order ? w.order.action : null;
-        if (act === 'harvest' && w.order.extractor_id) {
-            addEntityHighlight(h, tickData, w.order.extractor_id);
+    entities.forEach(e => (kind === 'structure' ? h.structIds : h.unitIds).add(e.id));
+    return h;
+}
+
+function playerSectionSummary(label, entities, kind) {
+    const entityLabel = label === 'Worker status' ? 'workers' : label.toLowerCase();
+    return `<span class="summary-label hoverable" ${hoverableDataAttrs(`${entities.length} current ${entityLabel}`, groupHighlights(entities, kind))}>${escapeAttr(label)} (${entities.length})</span>`;
+}
+
+function unitActivity(unit) {
+    const order = unit.order || {};
+    return order.action === 'harvest' && order.returning ? 'returning' : order.action || 'idle';
+}
+
+function formatUnitGroups(player, tickData) {
+    const byType = new Map();
+    for (const u of player.units) {
+        if (!byType.has(u.type)) byType.set(u.type, []);
+        byType.get(u.type).push(u);
+    }
+    if (!byType.size) return '<div class="no-data">—</div>';
+    return [...byType].map(([type, units]) => {
+        const label = type.replaceAll('_', ' ');
+        const byActivity = new Map();
+        for (const u of units) {
+            const activity = unitActivity(u);
+            if (!byActivity.has(activity)) byActivity.set(activity, []);
+            byActivity.get(activity).push(u);
         }
-        if (act === 'repair' && w.order.target_id) {
-            addEntityHighlight(h, tickData, w.order.target_id);
-        }
-        if (act === 'build' && w.order.position) {
-            addCellHighlight(h, w.order.position[0], w.order.position[1]);
-        }
+        const statuses = [...byActivity].map(([activity, matching]) =>
+            `<span ${hoverableAttrs(`${matching.length} ${label}: ${activity}`, groupHighlights(matching, 'unit'))}>${matching.length} ${escapeAttr(activity)}</span>`).join('');
+        const rows = units.map(u => {
+            const activity = unitActivity(u);
+            const compact = {harvest:'ext',returning:'ret',build:'bld',repair:'rpr',attack:'atk',attack_move:'atk-move'}[activity] || activity;
+            const carry = u.carrying ? ` c${u.carrying}` : '';
+            const attackCooldown = u.attack_cd ?? u.cooldown ?? 0;
+            const cooldown = attackCooldown ? ` cd${attackCooldown}` : '';
+            const short = `${u.id.slice(0,4)} @${u.pos.join(',')} ${u.hp}/${u.max_hp} ${compact}${carry}${cooldown}`;
+            const detail = u.order ? orderFullText(u.order, tickData) : 'idle';
+            const tip = `P${player.id} ${label} [${u.id}] @(${u.pos.join(',')}) HP ${u.hp}/${u.max_hp}\n${detail}`
+                + (u.carrying ? `\nCarrying: ${u.carrying}` : '') + (attackCooldown ? `\nCooldown: ${attackCooldown}t` : '')
+                + (u.group ? `\nGroup: ${u.group}` : '');
+            const h = entityActionHighlights({...u, owner:player.id, kind:'unit'}, tickData);
+            return `<div class="unit-row hoverable" data-unit-id="${escapeAttr(u.id)}" ${hoverableDataAttrs(tip,h)}>${escapeAttr(short)}</div>`;
+        }).join('');
+        return `<div class="unit-type-group" data-unit-type="${escapeAttr(type)}"><div class="unit-type-header"><span ${hoverableAttrs(`${units.length} ${label}`, groupHighlights(units,'unit'))}>${escapeAttr(label)} (${units.length})</span></div><div class="unit-statuses">${statuses}</div>${rows}</div>`;
+    }).join('');
+}
+
+function formatStructureQueue(s) {
+    const h = groupHighlights([s], 'structure');
+    const rows = (s.production_queue || []).map((item, index) => {
+        const tip = `${s.type.replaceAll('_',' ')} ${s.id}\nQueue ${index + 1}: ${item.type}, ${item.ticks_remaining}t remaining`;
+        return `<div class="pq-item hoverable" ${hoverableDataAttrs(tip,h)}><span class="pq-type">${escapeAttr(item.type)}</span><span class="pq-time">${item.ticks_remaining}t</span></div>`;
+    });
+    if (s.cooldown > 0) {
+        const label = s.type === 'weapons_lab' ? 'strike cd' : 'cooldown';
+        rows.push(`<div class="pq-item hoverable" ${hoverableDataAttrs(`${s.type} ${s.id}: ${s.cooldown}t cooldown`,h)}><span class="pq-type">${label}</span><span class="pq-time">${s.cooldown}t</span></div>`);
+    }
+    return rows.length ? `<div class="production-queue">${rows.join('')}</div>` : '';
+}
+
+function workerStatusHighlights(workers, playerId, tickData) {
+    const h = emptyHighlights();
+    for (const w of workers) {
+        const one = entityActionHighlights({...w, owner:playerId, kind:'unit'},tickData);
+        for (const key of Object.keys(h)) one[key].forEach(value=>h[key].add(value));
     }
     return h;
 }
 
-function workerSummaryChip(label, tip, workers, tickData, category) {
-    const h = workerGroupHighlights(workers, tickData, category);
-    return `<span ${hoverableAttrs(tip, h)}>${label}</span>`;
-}
-
-function workerDetail(units, tickData) {
-    const workers = units.filter(u => u.type === 'worker');
-    if (workers.length === 0) return '';
-    let toExt = 0, returning = 0, building = 0, idle = 0, carrying = 0;
-    const lines = [];
+function formatWorkerStatus(player, tickData) {
+    const workers = player.units.filter(u=>u.type === 'worker');
+    if (!workers.length) return '<div class="no-data">—</div>';
+    const byStatus = new Map();
     for (const w of workers) {
-        const act = w.order ? w.order.action : null;
-        const cat = workerCategory(w);
-        if (cat === 'toExt') toExt++;
-        else if (cat === 'returning') returning++;
-        else if (cat === 'building') building++;
-        else idle++;
-        if (w.carrying) carrying += w.carrying;
-        if (w.carrying > 0 || act === 'harvest') {
-            let leg = 'idle';
-            let legFull = 'idle';
-            if (act === 'harvest') {
-                leg = w.order.returning ? 'ret' : 'ext';
-                const extRef = w.order.extractor_id ? formatEntityRef(tickData, w.order.extractor_id) : '?';
-                legFull = w.order.returning ? `returning from ${extRef}` : `to ${extRef}`;
-            } else if (act === 'build' || act === 'repair') {
-                leg = 'bld';
-                if (act === 'repair' && w.order.target_id) {
-                    legFull = `repair ${formatEntityRef(tickData, w.order.target_id)}`;
-                } else if (act === 'build' && w.order.structure_type) {
-                    const pos = w.order.position ? `(${w.order.position[0]},${w.order.position[1]})` : '?';
-                    legFull = `build ${w.order.structure_type} at ${pos}`;
-                } else {
-                    legFull = act;
-                }
-            }
-            const carry = w.carrying > 0 ? ` c${w.carrying}` : '';
-            const carryFull = w.carrying > 0 ? ` carrying:${w.carrying}` : '';
-            const short = `${w.id.slice(0, 4)} @${w.pos[0]},${w.pos[1]} ${leg}${carry}`;
-            const full = `${formatEntityRef(tickData, w.id)} @(${w.pos[0]},${w.pos[1]}) ${legFull}${carryFull}`;
-            const h = workerGroupHighlights([w], tickData, 'all');
-            lines.push(`<div ${hoverableAttrs(full, h)}>${short}</div>`);
-        }
+        const activity = unitActivity(w);
+        const status = {harvest:'ext',returning:'ret',build:'bld',repair:'bld'}[activity] || activity;
+        if (!byStatus.has(status)) byStatus.set(status,[]);
+        byStatus.get(status).push(w);
     }
-    const carryingWorkers = workersInCategory(workers, 'carrying').length;
-    const parts = [
-        workerSummaryChip(`W${workers.length}`, `${workers.length} workers`, workers, tickData, 'all'),
-    ];
-    if (toExt) {
-        parts.push(workerSummaryChip(
-            `ext${toExt}`, `${toExt} worker(s) heading to extractor`, workers, tickData, 'toExt'));
+    const chip = (label, tip, matching) => `<span ${hoverableAttrs(tip,workerStatusHighlights(matching,player.id,tickData))}>${escapeAttr(label)}</span>`;
+    const parts = [chip(`W${workers.length}`,`${workers.length} workers`,workers)];
+    const labels = {ext:'heading to extractor',ret:'returning with minerals',bld:'building or repairing',idle:'idle'};
+    const statuses = ['ext','ret','bld','idle',...byStatus.keys()].filter((s,i,all)=>all.indexOf(s)===i);
+    for (const status of statuses) {
+        const matching = byStatus.get(status) || [];
+        if (matching.length) parts.push(chip(`${status}${matching.length}`,`${matching.length} worker(s) ${labels[status] || status}`,matching));
     }
-    if (returning) {
-        parts.push(workerSummaryChip(
-            `ret${returning}`, `${returning} worker(s) returning with minerals`, workers, tickData, 'returning'));
-    }
-    if (building) {
-        parts.push(workerSummaryChip(
-            `bld${building}`, `${building} worker(s) building or repairing`, workers, tickData, 'building'));
-    }
-    if (idle) {
-        parts.push(workerSummaryChip(
-            `idle${idle}`, `${idle} idle worker(s)`, workers, tickData, 'idle'));
-    }
-    if (carrying > 0) {
-        parts.push(workerSummaryChip(
-            `load${carrying}`,
-            `${carrying} minerals carried (${carryingWorkers} worker(s))`,
-            workers, tickData, 'carrying'));
-    }
-    return `<div class="worker-summary" style="color:#8b949e;font-size:11px;margin-top:4px;">${parts.join(' ')}</div>`
-        + (lines.length ? lines.join('') : '');
-}
-
-function formatProductionQueues(player) {
-    const queues = [];
-    for (const s of player.structures) {
-        if (s.production_queue && s.production_queue.length > 0) {
-            for (const item of s.production_queue) {
-                queues.push(`<div class="pq-item"><span class="pq-type">${item.type}</span><span class="pq-time">${item.ticks_remaining}t</span></div>`);
-            }
-        }
-        if (s.cooldown && s.cooldown > 0) {
-            queues.push(`<div class="pq-item"><span class="pq-type">strike cd</span><span class="pq-time">${s.cooldown}t</span></div>`);
-        }
-    }
-    return queues.length ? queues.join('') : '';
-}
-
-function formatExtractors(player, tickData) {
-    const extractors = player.structures.filter(s => s.type === 'extractor');
-    if (extractors.length === 0) return '';
-    return extractors.map(e => {
-        const h = emptyHighlights();
-        h.structIds.add(e.id);
-        if (e.build_progress !== null) {
-            const tip = `extractor ${e.id} building @(${e.pos[0]},${e.pos[1]})`;
-            return `<div ${hoverableAttrs(tip, h)}>E@${e.pos[0]},${e.pos[1]} bld</div>`;
-        }
-        const reserve = e.node_reserve !== undefined ? e.node_reserve : '?';
-        const maxRes = e.node_max_reserve || '?';
-        const depleted = (e.node_reserve !== undefined && e.node_reserve <= 0);
-        const color = depleted ? '#5c4a1a' : '#d29922';
-        const tip = `extractor ${e.id} @(${e.pos[0]},${e.pos[1]}) reserve ${reserve}/${maxRes}`;
-        return `<div ${hoverableAttrs(tip, h)} style="color:${color};">E@${e.pos[0]},${e.pos[1]} ${reserve}/${maxRes}</div>`;
+    const carriers = workers.filter(w=>w.carrying > 0);
+    const load = carriers.reduce((sum,w)=>sum+w.carrying,0);
+    if (load) parts.push(chip(`load${load}`,`${load} minerals carried (${carriers.length} workers)`,carriers));
+    const rows = workers.filter(w=>w.order?.action==='harvest' || w.carrying>0).map(w=> {
+        const activity = unitActivity(w);
+        const leg = {harvest:'ext',returning:'ret',build:'bld',repair:'bld'}[activity] || activity;
+        const short = `${w.id.slice(0,4)} @${w.pos.join(',')} ${leg}${w.carrying ? ` c${w.carrying}` : ''}`;
+        const tip = `P${player.id} worker [${w.id}] @(${w.pos.join(',')})\n${w.order ? orderFullText(w.order,tickData) : 'idle'}`
+            + (w.carrying ? `\nCarrying: ${w.carrying}` : '');
+        return `<div class="worker-row hoverable" data-worker-id="${escapeAttr(w.id)}" ${hoverableDataAttrs(tip,workerStatusHighlights([w],player.id,tickData))}>${escapeAttr(short)}</div>`;
     }).join('');
+    return `<div class="worker-summary">${parts.join('')}</div>${rows}`;
 }
 
 function formatStructuresList(player, playerIdx, tickData) {
-    if (player.structures.length === 0) return '';
-    return player.structures.map((s, idx) => {
-        const id = `struct-${playerIdx}-${idx}`;
-        const typeName = s.type.replace('_', ' ');
+    if (player.structures.length === 0) return '<div class="no-data">—</div>';
+    return player.structures.map(s => {
+        const id = `struct-${player.id}-${s.id}`;
+        const typeName = s.type.replaceAll('_', ' ');
         const hpPct = Math.round(s.hp / s.max_hp * 100);
         const hpColor = hpPct > 60 ? '#3fb950' : hpPct > 30 ? '#d29922' : '#f85149';
-        const building = s.build_progress !== null ? ' (building)' : '';
-        const h = emptyHighlights();
-        h.structIds.add(s.id);
+        const building = s.build_progress != null ? ' (building)' : '';
+        const h = entityActionHighlights({...s, owner: player.id, kind: 'structure'}, tickData);
         let tip = `${typeName} ${s.id} @(${s.pos[0]},${s.pos[1]}) HP ${s.hp}/${s.max_hp}`;
-        if (s.build_progress !== null) tip += ` building ${s.hp}/${s.max_hp} HP (${s.build_progress}t left)`;
-        const header = `<div class="struct-item hoverable" ${hoverableDataAttrs(tip, h)} onclick="toggleStructDetail('${id}')">${typeName} (${s.pos[0]},${s.pos[1]})${building} <span style="color:${hpColor};">${s.hp}/${s.max_hp}</span></div>`;
+        if (s.build_progress != null) tip += ` building ${s.hp}/${s.max_hp} HP (${s.build_progress}t left)`;
+        const reserves = s.type === 'extractor' && s.node_reserve !== undefined
+            ? `<span class="structure-reserves">Reserves ${s.node_reserve}/${s.node_max_reserve ?? '?'}</span>` : '';
+        if (reserves) tip += `\nNode reserves: ${s.node_reserve}/${s.node_max_reserve ?? '?'}`;
+        const header = `<div class="struct-item hoverable" ${hoverableDataAttrs(tip, h)} onclick="toggleStructDetail('${id}')">${typeName} (${s.pos[0]},${s.pos[1]})${building} <span style="color:${hpColor};">${s.hp}/${s.max_hp}</span>${reserves}</div>`;
         let details = [];
         details.push(`<div><span class="sd-label">ID:</span> <span class="sd-value">${s.id}</span></div>`);
         details.push(`<div><span class="sd-label">Type:</span> <span class="sd-value">${typeName}</span></div>`);
         details.push(`<div><span class="sd-label">Position:</span> <span class="sd-value">(${s.pos[0]}, ${s.pos[1]})</span></div>`);
         details.push(`<div><span class="sd-label">HP:</span> <span class="sd-value" style="color:${hpColor};">${s.hp} / ${s.max_hp} (${hpPct}%)</span></div>`);
-        if (s.build_progress !== null) {
+        if (s.build_progress != null) {
             details.push(`<div><span class="sd-label">Construction:</span> <span class="sd-value">${s.hp} / ${s.max_hp} HP (${s.build_progress}t remaining)</span></div>`);
         }
         if (s.type === 'extractor' && s.node_reserve !== undefined) {
             details.push(`<div><span class="sd-label">Node reserve:</span> <span class="sd-value" style="color:#d29922;">${s.node_reserve} / ${s.node_max_reserve}</span></div>`);
-        }
-        if (s.production_queue && s.production_queue.length > 0) {
-            const qStr = s.production_queue.map(q => `${q.type} (${q.ticks_remaining}t)`).join(', ');
-            details.push(`<div><span class="sd-label">Queue:</span> <span class="sd-value">${qStr}</span></div>`);
         }
         if (s.rally_point) {
             details.push(`<div><span class="sd-label">Rally:</span> <span class="sd-value">(${s.rally_point[0]}, ${s.rally_point[1]})</span></div>`);
@@ -1844,7 +3371,7 @@ function formatStructuresList(player, playerIdx, tickData) {
         if (s.cooldown && s.cooldown > 0) {
             details.push(`<div><span class="sd-label">Cooldown:</span> <span class="sd-value">${s.cooldown}t</span></div>`);
         }
-        return header + `<div class="struct-detail" id="${id}">${details.join('')}</div>`;
+        return `<div class="structure-entry" data-structure-id="${escapeAttr(s.id)}">${header}<div class="struct-detail" id="${id}">${details.join('')}</div>${formatStructureQueue(s)}</div>`;
     }).join('');
 }
 
@@ -1884,6 +3411,7 @@ const ALERT_TAGS = {
     expansion_under_threat: 'THRT',
     order_failed: 'FAIL',
     attack_target_unreachable: 'NO-RNG',
+    attack_target_lost: 'LOST',
     resource_depleted: 'DEP',
 };
 
@@ -1904,6 +3432,7 @@ const ALERT_DESCRIPTIONS = {
     expansion_under_threat: 'Expansion site is threatened.',
     order_failed: 'Order rejected by the engine.',
     attack_target_unreachable: 'Attack target out of range.',
+    attack_target_lost: 'Search ended without finding the target. The attack order was cleared.',
     resource_depleted: 'Resource node depleted.',
 };
 
@@ -2094,14 +3623,12 @@ function orderHighlights(raw, tickData) {
     if (raw.unit_ids) raw.unit_ids.forEach(id => h.unitIds.add(id));
     if (raw.worker_ids) raw.worker_ids.forEach(id => h.unitIds.add(id));
     if (raw.worker_id) h.unitIds.add(raw.worker_id);
-    if (raw.action === 'attack' && raw.target_id) addEntityHighlight(h, tickData, raw.target_id);
-    if (raw.action === 'repair' && raw.target_id) addEntityHighlight(h, tickData, raw.target_id);
-    if (raw.action === 'harvest' && raw.extractor_id) addEntityHighlight(h, tickData, raw.extractor_id);
+    if (raw.action === 'attack' && raw.target_id) addEntityHighlight(h, tickData, raw.target_id, true);
+    if (raw.action === 'repair' && raw.target_id) addEntityHighlight(h, tickData, raw.target_id, true);
+    if (raw.action === 'harvest' && raw.extractor_id) addEntityHighlight(h, tickData, raw.extractor_id, true);
     if (raw.structure_id) addEntityHighlight(h, tickData, raw.structure_id);
-    if (raw.action === 'move' && raw.target) addCellHighlight(h, raw.target[0], raw.target[1]);
-    if (raw.action === 'attack_move' && raw.target) addCellHighlight(h, raw.target[0], raw.target[1]);
-    if (raw.action === 'build' && raw.position) addCellHighlight(h, raw.position[0], raw.position[1]);
-    if (raw.action === 'orbital_strike' && raw.target) addCellHighlight(h, raw.target[0], raw.target[1]);
+    if (raw.target) addCellHighlight(h, raw.target[0], raw.target[1], true);
+    if (raw.action === 'build' && raw.position) addCellHighlight(h, raw.position[0], raw.position[1], true);
     return h;
 }
 
@@ -2144,6 +3671,7 @@ function buildAlertHighlights(playerIdx, alert, tickData) {
         oh.unitIds.forEach(id => h.unitIds.add(id));
         oh.structIds.forEach(id => h.structIds.add(id));
         oh.cells.forEach(c => h.cells.add(c));
+        oh.targetCells.forEach(c => h.targetCells.add(c));
     }
     for (const [x, y] of parsePositionsFromMessage(alert.msg)) {
         if (!alert.pos || alert.pos[0] !== x || alert.pos[1] !== y) {
@@ -2155,7 +3683,7 @@ function buildAlertHighlights(playerIdx, alert, tickData) {
 }
 
 function buildAlertTip(playerIdx, alert, tickData) {
-    const who = playerIndexName(playerIdx);
+    const who = `P${PLAYER_IDS[playerIdx]}`;
     // Orbital countdown alerts: show only the engine message text.
     if (alert.type === 'orbital_strike_detected' && alert.msg) {
         return `${who}: ${alert.msg}`;
@@ -2192,7 +3720,7 @@ function orderCompactHtml(raw) {
         const ext = raw.extractor_id ? raw.extractor_id.slice(0, 6) : '?';
         desc = raw.returning ? `ret ${ext}` : `ext ${ext}`;
     }
-    else if (a === 'research' && raw.upgrade) desc = `R&D ${raw.upgrade.slice(0,6)}`;
+    else if (a === 'research' && raw.upgrade) desc = `R&D ${raw.upgrade.slice(0,12)}`;
     else if (a === 'set_rally' && raw.position) desc = `rly (${raw.position[0]},${raw.position[1]})`;
     else if (a === 'hold') desc = 'hold';
     else if (a === 'repair') desc = `rpr ${(raw.target_id||'').slice(0,6)}`;
@@ -2225,34 +3753,33 @@ function renderPlayerOrders(pid, tickData) {
 }
 
 function updateAlertsPanel(tickData) {
-    const el = document.getElementById('alerts-content');
-    const lines = [];
     for (let i = 0; i < tickData.players.length; i++) {
         const p = tickData.players[i];
-        if (p.alerts) {
-            for (const a of p.alerts) lines.push(formatAlertCompact(i, a, tickData));
+        const el = document.getElementById(`p${p.id}-alerts`);
+        const lines = (p.alerts || []).map(a => formatAlertCompact(i, a, tickData));
+        const html = lines.length ? lines.join('') : '<div class="no-data">—</div>';
+        if (el.innerHTML !== html) {
+            el.innerHTML = html;
+            el.scrollTop = 0;
         }
+        document.getElementById(`p${p.id}-alerts-count`).textContent = lines.length ? `(${lines.length})` : '';
     }
-    el.innerHTML = lines.length ? lines.join('') : '<div class="no-data">—</div>';
-    document.getElementById('alerts-count').textContent = lines.length ? `(${lines.length})` : '';
 }
 
 // =========================================================================
 // Main UI update
 // =========================================================================
 function updateUI(tickData) {
+    updateScoreboard(tickData);
     for (let i = 0; i < NUM_PLAYERS; i++) {
-        const pid = i + 1;
         const p = tickData.players[i];
-        document.getElementById(`p${pid}-res`).textContent = p.resources;
-        document.getElementById(`p${pid}-income`).textContent = (p.income || 0);
-        document.getElementById(`p${pid}-units`).textContent = p.units.length;
-        document.getElementById(`p${pid}-structs`).textContent = p.structures.length;
-        document.getElementById(`p${pid}-detail`).innerHTML = unitDetailWithOrders(p.units) + workerDetail(p.units, tickData);
+        const pid = p.id;
+        document.getElementById(`p${pid}-structures-summary`).innerHTML = playerSectionSummary('Structures', p.structures, 'structure');
         document.getElementById(`p${pid}-structures`).innerHTML = formatStructuresList(p, i, tickData);
-        document.getElementById(`p${pid}-extractors`).innerHTML = formatExtractors(p, tickData);
-        document.getElementById(`p${pid}-production`).innerHTML = formatProductionQueues(p);
-        document.getElementById(`p${pid}-upgrades`).textContent = p.upgrades.length > 0 ? p.upgrades.join(', ') : '\u2014';
+        document.getElementById(`p${pid}-units-summary`).innerHTML = playerSectionSummary('Units', p.units, 'unit');
+        document.getElementById(`p${pid}-units`).innerHTML = formatUnitGroups(p, tickData);
+        document.getElementById(`p${pid}-workers-summary`).innerHTML = playerSectionSummary('Worker status', p.units.filter(u=>u.type==='worker'), 'unit');
+        document.getElementById(`p${pid}-workers`).innerHTML = formatWorkerStatus(p, tickData);
         document.getElementById(`p${pid}-orders`).innerHTML = renderPlayerOrders(pid, tickData);
     }
     for (const id of openStructDetails) {
@@ -2264,18 +3791,28 @@ function updateUI(tickData) {
     slider.value = currentTick;
 
     updateAlertsPanel(tickData);
+    fitReplayViewport();
+    resizeTeamSidebars();
     updateConversationPanels(tickData);
+    updateStrikeHud(tickData);
 
     const banner = document.getElementById('game-over');
     if (tickData.game_over) {
         banner.style.display = 'block';
         const goText = document.getElementById('go-text');
         const goDetail = document.getElementById('go-detail');
+        goText.style.backgroundImage = '';
+        goText.style.backgroundClip = '';
+        goText.style.display = '';
         if (tickData.winning_team && TEAM_MODE) {
-            goText.textContent = `Team ${tickData.winning_team} Wins!`;
-            goText.style.color = tickData.winning_team === 1 ? P1_COLOR : P2_COLOR;
+            const winners = TEAMS[tickData.winning_team - 1].map(pid => `P${pid}`).join(' + ');
+            goText.textContent = `${winners} Win!`;
+            goText.style.backgroundImage = groupColorGradient(TEAMS[tickData.winning_team - 1]);
+            goText.style.backgroundClip = 'text';
+            goText.style.display = 'inline-block';
+            goText.style.color = 'transparent';
         } else if (tickData.winner) {
-            goText.textContent = `${playerDisplayName(tickData.winner)} Wins!`;
+            goText.textContent = `P${tickData.winner} Wins!`;
             const wIdx = tickData.winner - 1;
             goText.style.color = PLAYER_COLORS[wIdx] || P1_COLOR;
         } else {
@@ -2290,6 +3827,8 @@ function updateUI(tickData) {
 function setTick(t) {
     const prev = currentTick;
     currentTick = Math.max(0, Math.min(t, REPLAY.ticks.length - 1));
+    hoverHighlights = emptyHighlights();
+    hideHoverTip();
 
     // Update explored for fog of war
     if (fogView > 0 && CONFIG.unit_vision) {
@@ -2310,6 +3849,7 @@ function setTick(t) {
     }
 
     render(REPLAY.ticks[currentTick]);
+    fxSync(prev);
 }
 
 function setFogView(view) {
@@ -2325,12 +3865,16 @@ function setFogView(view) {
         rebuildExplored(currentTick, view - 1);
     }
     render(REPLAY.ticks[currentTick]);
+    fxSync(currentTick);
 }
 
 function togglePlay() {
     playing = !playing;
     document.getElementById('btn-play').textContent = playing ? '\u23F8' : '\u25B6';
     document.getElementById('btn-play').classList.toggle('active', playing);
+    document.getElementById('btn-play').setAttribute('aria-pressed', String(playing));
+    document.getElementById('btn-play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    document.getElementById('btn-play').title = playing ? 'Pause' : 'Play';
     if (playing) startPlayback();
     else stopPlayback();
 }
@@ -2360,11 +3904,43 @@ function updateSpeed() {
 document.getElementById('btn-play').addEventListener('click', togglePlay);
 document.getElementById('btn-prev').addEventListener('click', () => { if (playing) togglePlay(); setTick(currentTick - 1); });
 document.getElementById('btn-next').addEventListener('click', () => { if (playing) togglePlay(); setTick(currentTick + 1); });
-document.getElementById('btn-start').addEventListener('click', () => { setTick(0); });
-document.getElementById('btn-end').addEventListener('click', () => { setTick(REPLAY.ticks.length - 1); });
+document.getElementById('btn-start').addEventListener('click', () => { if (playing) togglePlay(); setTick(0); });
+document.getElementById('btn-end').addEventListener('click', () => { if (playing) togglePlay(); setTick(REPLAY.ticks.length - 1); });
 document.getElementById('btn-slower').addEventListener('click', () => { speedIdx = Math.max(0, speedIdx - 1); updateSpeed(); });
 document.getElementById('btn-faster').addEventListener('click', () => { speedIdx = Math.min(speeds.length - 1, speedIdx + 1); updateSpeed(); });
-slider.addEventListener('input', (e) => { setTick(parseInt(e.target.value)); });
+slider.addEventListener('input', (e) => { if (playing) togglePlay(); setTick(parseInt(e.target.value)); });
+slider.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY || e.deltaX;
+    if (!delta) return;
+    if (playing) togglePlay();
+    setTick(currentTick + Math.sign(delta));
+}, {passive: false});
+mapViewport.addEventListener('wheel', zoomMapFromWheel, {passive: false});
+const mapResizeObserver = new ResizeObserver(() => {
+    requestMapRender();
+    if (lastRenderedTickData) fxEnsureLoop();
+});
+mapResizeObserver.observe(mapViewport);
+window.addEventListener('resize', () => {
+    fitScoreMapLabel(document.getElementById('scoreboard'));
+    positionComparisonLabels(document.getElementById('scoreboard'));
+    fitReplayViewport();
+    resizeTeamSidebars();
+    requestMapRender();
+    if (lastRenderedTickData) fxEnsureLoop();
+});
+mapViewport.addEventListener('pointerdown', startMapPan);
+// Window listeners also cover browsers that drop capture when crossing overlays.
+window.addEventListener('pointermove', moveMapPan);
+window.addEventListener('pointerup', endMapPan);
+window.addEventListener('pointercancel', endMapPan);
+mapViewport.addEventListener('lostpointercapture', endMapPan);
+window.addEventListener('blur', () => endMapPan());
+resetZoomButton.addEventListener('click', () => setMapView({scale: 1, x: 0, y: 0}));
+resetZoomButton.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') e.stopPropagation();
+});
 
 // Hover tooltips + map highlights for abbreviated UI text
 const replayShell = document.getElementById('replay-shell');
@@ -2392,16 +3968,17 @@ replayShell.addEventListener('mouseleave', () => {
 
 // Tooltip
 const tooltip = document.getElementById('tooltip');
-canvas.addEventListener('mousemove', (e) => {
+function showMapTooltip(e) {
     hideHoverTip();
     currentHoverEl = null;
-    const rect = canvas.getBoundingClientRect();
-    const gx = Math.floor((e.clientX - rect.left) / CELL);
-    const gy = Math.floor((e.clientY - rect.top) / CELL);
+    if (mapDrag) return;
+    const [gx, gy] = pointerMapCell(e.clientX, e.clientY);
     if (gx < 0 || gx >= W || gy < 0 || gy >= H) { tooltip.style.display = 'none'; return; }
 
     const tickData = REPLAY.ticks[currentTick];
-    let lines = [`(${gx}, ${gy}) \u2014 ${map.terrain[gy][gx].replace('_', ' ')}`];
+    const visible = fogView > 0 && CONFIG.unit_vision ? computeVisibleForPlayer(tickData, fogView - 1) : null;
+    if (visible && !visible.has(gx + ',' + gy)) { clearMapHover(); return; }
+    let lines = [`(${gx}, ${gy}) \u2014 ${terrainDisplayName(map.terrain[gy][gx])}`];
 
     if (tickData.resource_nodes) {
         for (const rn of tickData.resource_nodes) {
@@ -2411,49 +3988,21 @@ canvas.addEventListener('mousemove', (e) => {
         }
     }
 
-    for (let i = 0; i < tickData.players.length; i++) {
-        for (const u of tickData.players[i].units) {
-            if (u.pos[0] === gx && u.pos[1] === gy) {
-                let line = `P${i+1} ${u.type} <span style="color:#8b949e;">[${u.id.slice(0,8)}]</span>: ${u.hp}/${u.max_hp} HP`;
-                if (u.order) {
-                    const o = u.order;
-                    let odesc = o.action;
-                    if (o.action === 'move' && o.target) odesc = `move \u2192 (${o.target[0]},${o.target[1]})`;
-                    else if (o.action === 'attack' && o.target_id) odesc = `attack ${o.target_id.slice(0,8)}`;
-                    else if (o.action === 'build' && o.structure_type) odesc = `build ${o.structure_type}` + (o.position ? ` at (${o.position[0]},${o.position[1]})` : '');
-                    else if (o.action === 'repair' && o.target_id) odesc = `repair ${o.target_id.slice(0,8)}`;
-                    else if (o.action === 'harvest') {
-                        const ext = o.extractor_id ? o.extractor_id.slice(0, 8) : '?';
-                        odesc = o.returning ? `harvest return from ${ext}` : `harvest to ${ext}`;
-                    }
-                    line += ` [${odesc}]`;
-                }
-                if (u.carrying) line += ` carrying:${u.carrying}`;
-                if (u.group) line += ` grp:${u.group}`;
-                lines.push(line);
-            }
-        }
-        for (const s of tickData.players[i].structures) {
-            if (s.pos[0] === gx && s.pos[1] === gy) {
-                let lbl = `P${i+1} ${s.type.replace('_',' ')}: ${s.hp}/${s.max_hp} HP`;
-                if (s.build_progress !== null) lbl += ` (building: ${s.hp}/${s.max_hp} HP, ${s.build_progress}t)`;
-                if (s.type === 'extractor' && s.node_reserve !== undefined)
-                    lbl += `<br>&nbsp;&nbsp;reserve: ${s.node_reserve}/${s.node_max_reserve}`;
-                if (s.production_queue && s.production_queue.length > 0)
-                    lbl += `<br>&nbsp;&nbsp;queue: ` + s.production_queue.map(q => `${q.type}(${q.ticks_remaining}t)`).join(', ');
-                if (s.rally_point) lbl += `<br>&nbsp;&nbsp;rally: (${s.rally_point[0]},${s.rally_point[1]})`;
-                if (s.cooldown) lbl += `<br>&nbsp;&nbsp;cooldown: ${s.cooldown}t`;
-                lines.push(lbl);
-            }
-        }
+    const highlights = emptyHighlights();
+    for (const entity of entitiesForHover(tickData).filter(e => e.pos[0] === gx && e.pos[1] === gy)) {
+        lines.push(entityTooltipHtml(entity));
+        const h = entityActionHighlights(entity, tickData);
+        for (const key of Object.keys(highlights)) h[key].forEach(v => highlights[key].add(v));
     }
+    hoverHighlights = highlights;
+    requestMapRender();
 
     tooltip.innerHTML = lines.join('<br>');
     tooltip.style.display = 'block';
-    tooltip.style.left = (e.clientX + 12) + 'px';
-    tooltip.style.top = (e.clientY + 12) + 'px';
-});
-canvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+    positionTooltip(tooltip, e);
+}
+canvas.addEventListener('mousemove', showMapTooltip);
+canvas.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; clearMapHover(); });
 
 // Keyboard shortcuts
 document.addEventListener('keydown', (e) => {

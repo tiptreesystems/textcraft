@@ -121,7 +121,8 @@ def is_resource_tile(game_map: GameMap, x: int, y: int) -> bool:
 
 
 def is_high_ground(game_map: GameMap, x: int, y: int) -> bool:
-    return get_terrain(game_map, x, y) == TerrainType.HIGH_GROUND
+    """Elevation, independent of whether the cell is walkable."""
+    return get_terrain(game_map, x, y) in (TerrainType.HIGH_GROUND, TerrainType.RESOURCE_HIGH)
 
 
 def is_ramp(game_map: GameMap, x: int, y: int) -> bool:
@@ -130,7 +131,7 @@ def is_ramp(game_map: GameMap, x: int, y: int) -> bool:
 
 def is_low_ground(game_map: GameMap, x: int, y: int) -> bool:
     t = get_terrain(game_map, x, y)
-    return t not in (TerrainType.HIGH_GROUND, TerrainType.RAMP, TerrainType.IMPASSABLE)
+    return t not in (TerrainType.HIGH_GROUND, TerrainType.RESOURCE_HIGH, TerrainType.RAMP, TerrainType.IMPASSABLE)
 
 
 def worker_on_matching_resource_elevation(
@@ -254,6 +255,7 @@ def closest_reachable_cell_toward(
     structure_blocked: Optional[Set[Tuple[int, int]]] = None,
     *,
     max_nodes: int = STAGING_BFS_MAX_NODES,
+    prefer_shortest_path: bool = False,
 ) -> Optional[Tuple[int, int]]:
     """
     Empty (or *start*) cell reachable from *start* that minimizes Chebyshev
@@ -262,6 +264,9 @@ def closest_reachable_cell_toward(
     Walkability respects elevation via ``get_neighbors`` and treats other units /
     structures as hard blockers. Use when the globally nearest empty tile by the
     target sits on an unreachable component (e.g. high ground sealed by friendlies).
+    With ``prefer_shortest_path``, equal-distance cells favor fewer path steps,
+    then the deterministic mirrored neighbor order. This lets a search stop at
+    its nearest reachable boundary instead of sliding along an equally near wall.
 
     If more than *max_nodes* cells are expanded, returns ``None`` so the caller can
     fall back to greedy movement instead of finishing a huge flood-fill.
@@ -279,7 +284,10 @@ def closest_reachable_cell_toward(
         expanded += 1
         if expanded > max_nodes:
             return None
-        for nxt in get_neighbors(game_map, cell[0], cell[1]):
+        neighbors = get_neighbors(game_map, cell[0], cell[1])
+        if prefer_shortest_path:
+            neighbors = sorted(neighbors, key=scan_key)
+        for nxt in neighbors:
             if nxt in seen:
                 continue
             if nxt in structure_blocked:
@@ -291,8 +299,10 @@ def closest_reachable_cell_toward(
             seen.add(nxt)
             queue.append(nxt)
             dist = chebyshev_distance(nxt, target)
+            if prefer_shortest_path and dist == 0:
+                return nxt  # Exact destination found; no full-map flood needed.
             if dist < best_dist or (
-                dist == best_dist
+                dist == best_dist and not prefer_shortest_path
                 and (best is None or scan_key(nxt) < scan_key(best))
             ):
                 best_dist = dist

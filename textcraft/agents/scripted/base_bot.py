@@ -19,8 +19,10 @@ from textcraft.config.game_config import (
     UnitType,
     UpgradeType,
 )
+from textcraft.engine.orders import reservation_key
 from textcraft.engine.entities import (
     AttackOrder,
+    BuildOrder,
     EntitySnapshot,
     GameState,
     HarvestOrder,
@@ -38,6 +40,7 @@ from textcraft.engine.map import (
     is_cell_empty,
     is_passable,
     is_resource_tile,
+    spawn_axis_bias,
 )
 
 
@@ -76,6 +79,23 @@ class ScriptedBot(ScriptedAgent):
         self._planned_structure_positions = set()
         self._state = game_state
         self._player = player
+
+        # Pending foundations are real plans: count them so the next bot turn does
+        # not assign another worker to a duplicate site. Orders accepted by the
+        # engine already reserved (deducted) their cost; budget only for pending
+        # sites without a reservation (e.g. hand-built states).
+        pending = {
+            (u.current_order.structure_type, u.current_order.position)
+            for u in player.units
+            if not u.is_dead and isinstance(u.current_order, BuildOrder)
+            and u.current_order.structure_id is None
+        }
+        for kind, position in pending:
+            self._planned_structure_counts[kind] = self._planned_structure_counts.get(kind, 0) + 1
+            self._planned_structure_positions.add(position)
+            if reservation_key(kind, position) not in player.build_reservations:
+                self._available_resources -= STRUCTURE_STATS[kind].cost
+        self._available_resources = max(0, self._available_resources)
 
         try:
             self.plan_orders(game_state, player)
@@ -133,7 +153,7 @@ class ScriptedBot(ScriptedAgent):
                 and u.id not in self._ordered_unit_ids
                 and u.carrying == 0
             ]
-        return sorted(units, key=lambda u: (u.position[1], u.position[0], u.id))
+        return sorted(units, key=lambda u: (*self._frame_key(u.position), u.id))
 
     def idle_workers(self) -> List[Unit]:
         return self.own_units(UnitType.WORKER, idle_only=True)
@@ -157,9 +177,10 @@ class ScriptedBot(ScriptedAgent):
         return workers + harvesting_workers
 
     def combat_units(self, *, idle_only: bool = False) -> List[Unit]:
+        """Standing army, excluding workers reserved for the economy."""
         return [
             u for u in self.own_units(idle_only=idle_only)
-            if UNIT_STATS[u.unit_type].can_attack
+            if u.unit_type != UnitType.WORKER and UNIT_STATS[u.unit_type].can_attack
         ]
 
     def _has_live_attack_order(self, unit: Unit) -> bool:
@@ -193,7 +214,7 @@ class ScriptedBot(ScriptedAgent):
             and (structure_type is None or s.structure_type == structure_type)
             and (completed is None or s.is_complete == completed)
         ]
-        return sorted(structures, key=lambda s: (s.position[1], s.position[0], s.id))
+        return sorted(structures, key=lambda s: (*self._frame_key(s.position), s.id))
 
     def completed_structures(
         self, structure_type: StructureType
@@ -278,9 +299,10 @@ class ScriptedBot(ScriptedAgent):
             return self.home_position()
         if len(ccs) == 1:
             return ccs[0].position
-        x = sum(cc.position[0] for cc in ccs) // len(ccs)
-        y = sum(cc.position[1] for cc in ccs) // len(ccs)
-        return self.nearest_passable_to((x, y), reachable_from=ccs[0].position)
+        pts = [self._to_frame(cc.position) for cc in ccs]  # floor in the own frame: mirrored seats agree
+        x = sum(p[0] for p in pts) // len(pts)
+        y = sum(p[1] for p in pts) // len(pts)
+        return self.nearest_passable_to(self._to_frame((x, y)), reachable_from=ccs[0].position)
 
     def nearest_command_center(
         self,
@@ -336,6 +358,32 @@ class ScriptedBot(ScriptedAgent):
                 if self.structure_count(structure_type) <= before:
                     break
         return made_order
+
+    # Seat-neutral geometry: ties and rounding are resolved in the bot's own frame (its start
+    # mirrored into the top-left on 180-degree maps), so both seats make mirrored decisions.
+    def _frame_bias(self) -> Tuple[int, int]:
+        state, player = self._context()
+        starts = state.map.start_positions
+        if player.id - 1 < len(starts):
+            anchor = starts[player.id - 1]
+        else:  # no start (e.g. skirmish arenas): own CC, else the centre of own units (both mirror)
+            ccs = [s.position for s in player.structures
+                   if not s.is_dead and s.structure_type == StructureType.COMMAND_CENTER]
+            pts = ccs or [u.position for u in player.units if not u.is_dead] or [(0, 0)]
+            anchor = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+        return spawn_axis_bias(state.map, anchor)
+
+    def _frame_key(self, pos: Position) -> Tuple[int, int]:
+        """Tie-break key (row, then column) in the bot's own frame."""
+        bx, by = self._frame_bias()
+        return (by * pos[1], bx * pos[0])
+
+    def _to_frame(self, pos: Position) -> Position:
+        """Map a world position into the bot's own frame (an involution: also maps back)."""
+        state, _ = self._context()
+        bx, by = self._frame_bias()
+        return (pos[0] if bx > 0 else state.map.width - 1 - pos[0],
+                pos[1] if by > 0 else state.map.height - 1 - pos[1])
 
     def home_position(self) -> Position:
         state, player = self._context()
@@ -522,8 +570,7 @@ class ScriptedBot(ScriptedAgent):
                 -item[0],
                 item[1].entity_type != "structure",
                 item[1].structure_type != StructureType.COMMAND_CENTER,
-                item[1].position[1],
-                item[1].position[0],
+                *self._frame_key(item[1].position),
             )
         )
         return [snapshot for _, snapshot in snapshots]
@@ -559,15 +606,14 @@ class ScriptedBot(ScriptedAgent):
             key=lambda node: (
                 f"{node.position[0]},{node.position[1]}" in player.explored,
                 chebyshev_distance(self.home_position(), node.position),
-                node.position[1],
-                node.position[0],
+                *self._frame_key(node.position),
             ),
         )
         for node in resources:
             if node.reserve > 0:
                 add(node.position)
 
-        add((state.map.width // 2, state.map.height // 2))
+        add(self._to_frame((state.map.width // 2, state.map.height // 2)))
         return [
             self.nearest_passable_to(position, reachable_from=self.home_position())
             for position in positions
@@ -672,8 +718,7 @@ class ScriptedBot(ScriptedAgent):
             nodes,
             key=lambda rn: (
                 chebyshev_distance(home, rn.position),
-                rn.position[1],
-                rn.position[0],
+                *self._frame_key(rn.position),
             ),
         )
 
@@ -729,17 +774,17 @@ class ScriptedBot(ScriptedAgent):
                 candidates.sort(
                     key=lambda pos: (
                         chebyshev_distance(pos, position),
-                        pos[1],
-                        pos[0],
+                        *self._frame_key(pos),
                     )
                 )
                 return candidates[0]
         return self.home_position()
 
     def point_toward(self, start: Position, end: Position, ratio: float) -> Position:
-        x = round(start[0] + (end[0] - start[0]) * ratio)
-        y = round(start[1] + (end[1] - start[1]) * ratio)
-        return self.nearest_passable_to((x, y), reachable_from=start)
+        s, e = self._to_frame(start), self._to_frame(end)  # round in the own frame: mirrored seats agree
+        x = round(s[0] + (e[0] - s[0]) * ratio)
+        y = round(s[1] + (e[1] - s[1]) * ratio)
+        return self.nearest_passable_to(self._to_frame((x, y)), reachable_from=start)
 
     def defensive_position(self) -> Position:
         return self.point_toward(self.home_position(), self.enemy_start_position(), 0.16)
@@ -778,8 +823,7 @@ class ScriptedBot(ScriptedAgent):
                     key=lambda pos: (
                         chebyshev_distance(pos, center),
                         chebyshev_distance(pos, self.enemy_start_position()),
-                        pos[1],
-                        pos[0],
+                        *self._frame_key(pos),
                     )
                 )
                 return candidates[0]
@@ -1176,9 +1220,9 @@ class ScriptedBot(ScriptedAgent):
 
     def produce_combat_units(self, priority: Sequence[UnitType]) -> bool:
         made_order = False
-        for barracks in self.completed_structures(StructureType.BARRACKS):
+        for structure in self.own_structures(completed=True):
             for unit_type in priority:
-                if self.order_produce(barracks, unit_type):
+                if self.order_produce(structure, unit_type):
                     made_order = True
                     break
         return made_order

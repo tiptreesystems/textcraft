@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
 from textcraft.agents.llm_types import LLMAgentConfig
+from textcraft.config.prompt import render_balance
 
 
 _BUNDLED_SYSTEM_PROMPT = Path(__file__).parent / "system_prompt.md"
@@ -157,6 +158,7 @@ def build_system_prompt(config: LLMAgentConfig, defeated_player_ids: Set[int]) -
             team = team_path.read_text(encoding="utf-8")
             prompt = prompt.rstrip() + "\n\n---\n\n" + team
 
+    prompt = render_balance(prompt)
     rules_document_hash = hashlib.sha256(
         prompt.encode("utf-8")
     ).hexdigest()
@@ -227,7 +229,14 @@ def build_system_prompt(config: LLMAgentConfig, defeated_player_ids: Set[int]) -
                 desc = wc
             match_info.append(f"- WIN_CONDITION: {desc}")
     if config.max_ticks is not None:
-        match_info.append(f"- MAX_TICKS: {config.max_ticks} (draw if reached)")
+        draw_rule = "draw if reached"
+        if config.end_when_no_win_possible:
+            draw_rule += (
+                "; the match also ends as a draw as soon as "
+                "no side can still destroy the other side's command centers before then, counting every "
+                "unit, resource and orbital strike either side could still use"
+            )
+        match_info.append(f"- MAX_TICKS: {config.max_ticks} ({draw_rule})")
     if config.team_mode and config.enable_team_chat:
         match_info.append(
             "- TEAM_CHAT: enabled "

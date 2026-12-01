@@ -7,7 +7,10 @@ from collections import deque
 from dataclasses import dataclass
 from typing import List, Optional, Set, Tuple
 
-from textcraft.config.game_config import AlertType, UNIT_STATS, UpgradeType
+from textcraft.config.game_config import (
+    BOOSTERS_SPEED_BONUS, BOOSTERS_UNIT_TYPES, RALLY_RADIUS,
+    AlertType, UNIT_STATS, UpgradeType,
+)
 from textcraft.engine.entities import (
     Alert,
     AttackOrder,
@@ -34,8 +37,8 @@ from textcraft.engine.map import (
     spawn_axis_bias,
 )
 
-RALLY_RADIUS = 2  # 5×5 square centered on the structure
-from textcraft.engine.vision import compute_visible_cells, last_known_entity_position
+from textcraft.engine.vision import compute_visible_cells
+from textcraft.engine.pursuit import end_search, refresh_target
 
 
 @dataclass
@@ -52,8 +55,8 @@ class _MoveIntent:
 
 def effective_speed(unit: Unit, player: Player) -> int:
     speed = UNIT_STATS[unit.unit_type].speed
-    if UpgradeType.BOOSTERS in player.upgrades:
-        speed += 1
+    if UpgradeType.BOOSTERS in player.upgrades and unit.unit_type in BOOSTERS_UNIT_TYPES:
+        speed += BOOSTERS_SPEED_BONUS
     return speed
 
 
@@ -719,6 +722,11 @@ def _non_attack_move_intent_for_unit(
         return _MoveIntent(unit, player, speed, tuple(order.target))
 
     if isinstance(order, BuildOrder):
+        if order.structure_id is not None:
+            structure = state.get_structure(order.structure_id)
+            if structure is None or structure.is_dead:
+                unit.current_order = None
+                return None
         struct_pos = tuple(order.position)
         if (
             chebyshev_distance(unit.position, struct_pos) <= 1
@@ -784,24 +792,26 @@ def _attack_move_intent_for_unit(
     if not isinstance(order, AttackOrder):
         return None
 
-    target = state.get_unit(order.target_id)
-    if target is None or target.is_dead:
-        target = state.get_structure(order.target_id)
-    if target is None or target.is_dead:
+    target = refresh_target(unit, player, state, visible)
+    if unit.current_order is None:
         return None
 
     speed = effective_speed(unit, player)
     attack_range = UNIT_STATS[unit.unit_type].range
     min_range = UNIT_STATS[unit.unit_type].min_range
 
-    target_pos = tuple(target.position)
-    if target_pos in visible:
-        goal = target_pos
-    else:
-        last_known = last_known_entity_position(player, order.target_id)
-        if last_known is None:
+    if target is None:
+        if order.last_seen_position is None:
+            end_search(unit, player)
             return None
-        goal = last_known
+        # Search the tile itself, not a firing position around an unseen enemy.
+        goal = _search_destination(unit, order.last_seen_position, state)
+        if goal is None or goal == tuple(unit.position):
+            # Do not wander away from an already-reached search destination.
+            # Final visibility after all movement decides reacquisition vs loss.
+            return None
+        return _MoveIntent(unit, player, speed, goal, stop_within_range=0, range_reference=goal)
+    goal = tuple(target.position)
 
     dist = chebyshev_distance(unit.position, goal)
     if min_range <= dist <= attack_range:
@@ -814,7 +824,19 @@ def _attack_move_intent_for_unit(
         goal,
         stop_within_range=attack_range,
         stop_min_range=min_range,
-        range_reference=target_pos,
+        range_reference=goal,
+    )
+
+
+def _search_destination(
+    unit: Unit, last_seen: Tuple[int, int], state: GameState,
+) -> Optional[Tuple[int, int]]:
+    if tuple(unit.position) == last_seen:
+        return last_seen
+    return closest_reachable_cell_toward(
+        state.map, tuple(unit.position), last_seen, unit_occupancy(state),
+        structure_blocking_cells(state), max_nodes=state.map.width * state.map.height,
+        prefer_shortest_path=True,
     )
 
 
@@ -851,6 +873,9 @@ def _execute_attack_move_intent(
     enemy_pos = intent.range_reference or intent.goal
     start = tuple(unit.position)
     struct_blocked = structure_blocking_cells(state)
+    if isinstance(unit.current_order, BuildOrder):
+        # Even before placement, builders path around (not through) the site.
+        struct_blocked.add(enemy_pos)
 
     best = _find_best_reachable_attack_cell(
         state.map,
@@ -992,6 +1017,8 @@ def _resolve_intents(
         group = speed_groups[speed]
         rng.shuffle(group)
         for intent in group:
+            if intent.unit.current_order is None:
+                continue
             start_pos = tuple(intent.unit.position)
             if intent.stop_within_range is not None:
                 order = intent.unit.current_order
@@ -1004,6 +1031,10 @@ def _resolve_intents(
             end_pos = tuple(intent.unit.position)
             if end_pos != start_pos:
                 moves_record.append((intent.unit.id, start_pos, end_pos))
+            if isinstance(intent.unit.current_order, BuildOrder):
+                from textcraft.engine.orders import place_build_foundation
+
+                place_build_foundation(intent.unit, intent.player, state)
 
     return moves_record, unreachable_intents
 
@@ -1015,7 +1046,8 @@ def resolve_non_attack_movement(
     Resolve move/build/repair/harvest movement (first movement phase).
 
     Units that move in this phase are marked in ``acted_unit_ids`` and cannot
-    attack, harvest, or build on the same tick.
+    attack or harvest on the same tick. Builders may place a foundation on arrival,
+    but construction work is resolved separately before movement.
     """
     occupied = unit_occupancy(state)
     intents: List[_MoveIntent] = []
@@ -1024,6 +1056,10 @@ def resolve_non_attack_movement(
         for unit in player.units:
             if unit.is_dead:
                 continue
+            if isinstance(unit.current_order, BuildOrder):
+                from textcraft.engine.orders import place_build_foundation
+
+                place_build_foundation(unit, player, state)
             intent = _non_attack_move_intent_for_unit(unit, player, state)
             if intent is not None:
                 intents.append(intent)
@@ -1056,7 +1092,7 @@ def resolve_attack_movement(
     occupied = unit_occupancy(state)
     intents: List[_MoveIntent] = []
     visible_by_player = {
-        player.id: compute_visible_cells(player, state.map)
+        player.id: compute_visible_cells(player, state.map, state)
         for player in state.players
     }
 
@@ -1072,8 +1108,20 @@ def resolve_attack_movement(
     moves, unreachable = _resolve_intents(intents, state, occupied, rng)
     for intent in unreachable:
         order = intent.unit.current_order
-        if isinstance(order, AttackOrder):
+        if isinstance(order, AttackOrder) and not order.searching:
             _alert_attack_unreachable(intent.player, intent.unit, order.target_id)
+    # All movement has finished. Reacquisition takes priority over ending a search.
+    for player in state.players:
+        visible = compute_visible_cells(player, state.map, state)
+        for unit in player.units:
+            order = unit.current_order
+            if unit.is_dead or not isinstance(order, AttackOrder):
+                continue
+            refresh_target(unit, player, state, visible)
+            if unit.current_order is order and order.searching and order.last_seen_position is not None:
+                destination = _search_destination(unit, order.last_seen_position, state)
+                if destination == tuple(unit.position):
+                    end_search(unit, player)
     return moves
 
 

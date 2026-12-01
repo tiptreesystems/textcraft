@@ -632,11 +632,14 @@ const slider = document.getElementById('slider');
 // ---------------------------------------------------------------------------
 // Fog of War
 // ---------------------------------------------------------------------------
-function isHighGround(x, y) { return MAP.terrain[y] && MAP.terrain[y][x] === 'high_ground'; }
+function isHighGround(x, y) {
+    const t = MAP.terrain[y] && MAP.terrain[y][x];
+    return t === 'high_ground' || t === 'resource_high';
+}
 function isRamp(x, y) { return MAP.terrain[y] && MAP.terrain[y][x] === 'ramp'; }
 function isLowGround(x, y) {
     const t = MAP.terrain[y] && MAP.terrain[y][x];
-    return t && t !== 'high_ground' && t !== 'ramp' && t !== 'impassable';
+    return t && !isHighGround(x, y) && t !== 'ramp' && t !== 'impassable';
 }
 function adjacentToRamp(x, y) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -652,6 +655,8 @@ function computeVisible(tickData, playerIdx) {
     const p = tickData.players[playerIdx];
     const hasOptics = p.upgrades && p.upgrades.indexOf('optics') >= 0;
     const opticsBonus = hasOptics ? (CONFIG.optics_bonus || 2) : 0;
+    // Older replays applied Optics to structures as well as units.
+    const structureOpticsBonus = CONFIG.optics_affects_structures === false ? 0 : opticsBonus;
     function addFrom(ox, oy, radius) {
         const onLow = isLowGround(ox, oy);
         const adjRamp = adjacentToRamp(ox, oy);
@@ -668,7 +673,7 @@ function computeVisible(tickData, playerIdx) {
         addFrom(u.pos[0], u.pos[1], r);
     }
     for (const s of p.structures) {
-        let r = (CONFIG.structure_vision[s.type] || 2) + opticsBonus;
+        let r = (CONFIG.structure_vision[s.type] || 2) + structureOpticsBonus;
         addFrom(s.pos[0], s.pos[1], r);
     }
     return visible;
@@ -782,10 +787,11 @@ function drawUnit(u, playerIdx) {
 
 function drawOrbitalStrike(s) {
     const [x, y] = s.pos;
+    const R = CONFIG.orbital_strike_radius ?? 1;
     const phase = (Date.now() / 200) % (Math.PI * 2);
     const patchAlpha = 0.18 + 0.10 * Math.sin(phase);
-    for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -R; dy <= R; dy++) {
+        for (let dx = -R; dx <= R; dx++) {
             ctx.fillStyle = `rgba(255, 64, 64, ${patchAlpha})`;
             ctx.fillRect((x + dx) * CELL, (y + dy) * CELL, CELL, CELL);
         }
@@ -793,10 +799,10 @@ function drawOrbitalStrike(s) {
     ctx.strokeStyle = '#ff2020';
     ctx.lineWidth = 2;
     ctx.strokeRect(
-        (x - 1) * CELL + 0.5,
-        (y - 1) * CELL + 0.5,
-        3 * CELL - 1,
-        3 * CELL - 1
+        (x - R) * CELL + 0.5,
+        (y - R) * CELL + 0.5,
+        (2 * R + 1) * CELL - 1,
+        (2 * R + 1) * CELL - 1
     );
     const cx = x * CELL + CELL / 2;
     const cy = y * CELL + CELL / 2;
@@ -835,6 +841,7 @@ function render(tickData) {
         }
     }
     for (const s of tickData.orbital_strikes) {
+        if (s.cancelled) continue;
         if (visible && !visible.has(s.pos[0]+','+s.pos[1]) && s.owner !== fogView) continue;
         drawOrbitalStrike(s);
     }
@@ -970,7 +977,7 @@ function formatOrder(raw) {
     else if (a === 'set_rally' && raw.position) desc = `rally \u2192 (${raw.position[0]},${raw.position[1]})`;
     else if (a === 'hold') desc = 'hold';
     else if (a === 'repair') desc = `repair ${(raw.target_id||'').slice(0,6)}`;
-    else if (a === 'orbital_strike') desc = `orbital strike at (${raw.target ? raw.target[0]+','+raw.target[1] : '?'})`;
+    else if (a === 'launch_strike') desc = `orbital strike at (${raw.target ? raw.target[0]+','+raw.target[1] : '?'})`;
     else if (a === 'cancel_production') desc = 'cancel production';
     if (raw.unit_ids && raw.unit_ids.length > 0) {
         const ids = raw.unit_ids.length <= 3

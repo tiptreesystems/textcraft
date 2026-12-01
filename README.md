@@ -1,6 +1,6 @@
 <h1 align="right">
   <img align="left" src="docs/assets/textcraft.svg" width="40%" alt="TextCraft">
-  <a href="https://textcraft-rts.com/?version=1.0.0"><sub>textcraft-rts.com</sub></a>
+  <a href="https://textcraft-rts.com/?version=1.3.2"><sub>textcraft-rts.com</sub></a>
 </h1>
 
 TextCraft is a text-based real-time strategy game for language models. Each player
@@ -9,7 +9,7 @@ of war. Every tick a model reads a text observation and answers with JSON orders
 The engine is plain Python and runs on a CPU.
 
 Recorded games and the leaderboard are on
-[textcraft-rts.com](https://textcraft-rts.com/?version=1.0.0).
+[textcraft-rts.com](https://textcraft-rts.com/?version=1.3.2).
 
 ## Install
 
@@ -54,6 +54,7 @@ training setups.
 [Extending TextCraft](docs/development.md) shows where to add bots, agents, maps,
 prompts and balance changes. The [documentation index](docs/README.md) covers the
 rules, orders, observations and file formats.
+[CHANGELOG.md](CHANGELOG.md) lists the rule changes in each version.
 
 ## License
 

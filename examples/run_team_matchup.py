@@ -45,7 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--prompt-cache-mode", choices=["off", "auto", "force"], default="auto")
     parser.add_argument("--no-scratchpad", action="store_true", help="Default only; explicit player settings still win")
     parser.add_argument("--no-memory", action="store_true")
-    parser.add_argument("--anonymous", action="store_true")
+    parser.add_argument("--anonymous", action=argparse.BooleanOptionalAction, default=True,
+                        help="Hide opponent model names in LLM prompts; --no-anonymous shows them")
     parser.add_argument("--concurrency", type=int, default=5)
     parser.add_argument("--seed", type=int, default=315)
     parser.add_argument("--db", default="data/team_matchup.db")

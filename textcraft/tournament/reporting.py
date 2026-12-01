@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from textcraft.tournament.elo import EloTable, pairwise_win_rates
+from textcraft.version import build_info
 
 
 def game_llm_cost_usd(metrics: Dict[str, Any]) -> float:
@@ -152,6 +153,7 @@ def write_report(
             {
                 "tournament_id": tournament_id,
                 "name": tournament_name,
+                **build_info(),
                 "elo": {
                     m: {
                         "elo": r.elo,

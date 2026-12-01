@@ -108,7 +108,7 @@ class PlayerMatchSettings(BaseModel):
     order_history_window: int = 0
     enable_scratchpad: bool = True
     enable_memory: bool = True
-    anonymous: bool = False
+    anonymous: bool = True  # used when set explicitly; otherwise MatchConfig.anonymous decides
     enable_team_chat: bool = False
     conversation_history_window: int = 1
     scratchpad_char_cap: int = 2000
@@ -171,7 +171,7 @@ def resolve_player_settings(
     order_history_window: int,
     enable_scratchpad: bool,
     enable_memory: bool = True,
-    anonymous: bool = False,
+    anonymous: bool = True,
     enable_team_chat: bool = False,
     conversation_history_window: int = 1,
     temperature: Optional[float],

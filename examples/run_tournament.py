@@ -120,8 +120,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--anonymous",
-        action="store_true",
-        help="Hide opponent model names in LLM Match info (default: show names)",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Hide opponent model names in LLM Match info; --no-anonymous shows them",
     )
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument(

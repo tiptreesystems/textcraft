@@ -4,15 +4,14 @@ from __future__ import annotations
 
 from typing import Dict, List, Set, Tuple
 
-import math
-
 from textcraft.config.game_config import (
-    UNIT_STATS,
+    INCOME_WINDOW_TICKS,
     WORKER_CARRY_CAPACITY,
     StructureType,
     UnitType,
 )
 from textcraft.engine.coordinate_frame import CoordinateFrame, IdentityFrame
+from textcraft.engine.economy import measured_income
 from textcraft.engine.entities import (
     AttackOrder,
     BuildOrder,
@@ -82,30 +81,14 @@ class StateRenderer:
 
     def _render_header(self) -> str:
         income = self._compute_income()
-        return f"=== TICK {self.state.tick} | Resources: {self.player.resources} | Income: {income}/tick ==="
+        reserved = sum(self.player.build_reservations.values())
+        note = f" ({reserved} reserved for pending builds)" if reserved else ""
+        return f"=== TICK {self.state.tick} | Resources: {self.player.resources}{note} | Income: {income} ==="
 
     def _compute_income(self) -> str:
-        """Estimate income from active harvesters."""
-        total = 0.0
-        worker_speed = UNIT_STATS[UnitType.WORKER].speed
-        for unit in self.player.units:
-            if unit.is_dead:
-                continue
-            if not isinstance(unit.current_order, HarvestOrder):
-                continue
-            extractor = self.state.get_structure(unit.current_order.extractor_id)
-            if extractor is None or extractor.is_dead or not extractor.is_complete:
-                continue
-            node = self.state.get_resource_node(extractor.position)
-            if node is None or node.reserve <= 0:
-                continue
-            cc = self._nearest_cc_for_income(extractor.position)
-            if cc is None:
-                continue
-            dist = chebyshev_distance(extractor.position, cc.position)
-            round_trip = 2 * math.ceil(max(dist, 1) / worker_speed)
-            total += WORKER_CARRY_CAPACITY / round_trip
-        return f"~{total:.1f}"
+        """Resources actually deposited per tick over the last INCOME_WINDOW_TICKS ticks."""
+        income = measured_income(self.player, self.state.tick)
+        return f"~{income:.1f}/tick (last {INCOME_WINDOW_TICKS} ticks)"
 
     def _nearest_cc_for_income(self, position):
         """Find the nearest completed CC for income estimation."""
@@ -336,10 +319,11 @@ class StateRenderer:
 
         if attack_activity_only:
             # ALLY / LIVE INTEL: show attacking only when the unit actually fired this tick.
-            if unit.id in self.state.fired_unit_ids and isinstance(
-                unit.current_order, AttackOrder
-            ):
-                chunks.append(f"attacking {unit.current_order.target_id}")
+            if unit.id in self.state.fired_unit_ids:
+                if isinstance(unit.current_order, AttackOrder):
+                    chunks.append(f"attacking {unit.current_order.target_id}")
+                else:
+                    chunks.append("firing")  # auto-fire: idle or holding unit shot something in range
         elif include_activity:
             status = self._unit_activity_status(unit)
             if status:
@@ -352,9 +336,18 @@ class StateRenderer:
 
     def _unit_activity_status(self, unit: Unit) -> str:
         """Activity suffix; empty when the unit has no current order."""
+        for strike in self.state.orbital_strikes:
+            if (
+                strike.designator_id == unit.id
+                and not strike.impact_resolved
+                and not strike.cancelled
+            ):
+                return f"designating strike at {self._pt(strike.target)} T-{strike.ticks_remaining}"
+
         order = unit.current_order
+        fired = unit.id in self.state.fired_unit_ids
         if order is None:
-            return ""
+            return "firing" if fired else ""  # auto-fire at an enemy in range
 
         if isinstance(order, HarvestOrder):
             if unit.carrying > 0:
@@ -381,10 +374,14 @@ class StateRenderer:
             return f"moving to {self._pt(order.target)}"
 
         if isinstance(order, AttackOrder):
+            if order.searching and order.last_seen_position is not None:
+                return f"searching for {order.target_id} near {self._pt(order.last_seen_position)}"
             return f"attacking {order.target_id}"
 
         if isinstance(order, HoldOrder):
-            return "holding"
+            if not order.fire:
+                return "holding (fire off)"
+            return "holding, firing" if fired else "holding"
 
         return order.action
 

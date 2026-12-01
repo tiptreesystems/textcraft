@@ -135,6 +135,11 @@ def eliminate_player(game_state: GameState, player_id: int) -> None:
                 "structure",
                 owner=structure.owner,
             )
+    # Clear observed target losses before the eliminated entities disappear.
+    # Hidden losses must retain the pursuer's last sighting instead.
+    from textcraft.engine.pursuit import clear_observed_deaths
+
+    clear_observed_deaths(game_state)
     player.units = []
     player.structures = []
     player.groups.clear()

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import List, Optional
 
 from textcraft.config.game_config import (
+    PLATING_HP_MULTIPLIER,
     UNIT_STATS,
     AlertType,
     STRUCTURE_STATS,
@@ -30,11 +31,10 @@ from textcraft.engine.entities import (
 
 
 def resolve_production(game_state: GameState) -> None:
-    """Tick down all build/production/research timers. Place completed items."""
+    """Tick production/research queues and ability cooldowns before orders."""
     for player in game_state.players:
         if player.defeated:
             continue
-        _tick_structure_construction(player, game_state)
         _tick_production_queues(player, game_state)
         _tick_weapons_lab_cooldown(player)
 
@@ -42,6 +42,13 @@ def resolve_production(game_state: GameState) -> None:
 # ---------------------------------------------------------------------------
 # Structure construction
 # ---------------------------------------------------------------------------
+
+def resolve_construction(game_state: GameState) -> None:
+    """Progress existing builds after orders, before movement/foundation placement."""
+    for player in game_state.players:
+        if not player.defeated:
+            _tick_structure_construction(player, game_state)
+
 
 def _builders_for_structure(
     game_state: GameState, player: Player, structure: Structure
@@ -51,8 +58,6 @@ def _builders_for_structure(
     struct_pos = tuple(structure.position)
     for unit in player.units:
         if unit.is_dead:
-            continue
-        if unit.id in game_state.acted_unit_ids_prev:
             continue
         if not isinstance(unit.current_order, BuildOrder):
             continue
@@ -81,7 +86,7 @@ def _construction_hp_gain(structure: Structure, num_workers: int) -> int:
 
 
 def _tick_structure_construction(player: Player, game_state: GameState) -> None:
-    """Advance HP-based construction for structures under construction."""
+    """Advance remaining work and HP independently of damage suffered."""
     for structure in list(player.structures):
         if structure.is_dead:
             continue
@@ -92,7 +97,9 @@ def _tick_structure_construction(player: Player, game_state: GameState) -> None:
         if not builders:
             continue
 
-        gain = _construction_hp_gain(structure, len(builders))
+        # Extra workers cannot add HP for work beyond the remaining build time.
+        work = min(len(builders), max(0, structure.build_progress))
+        gain = _construction_hp_gain(structure, work)
         if gain > 0:
             structure.hp = min(structure.max_hp, structure.hp + gain)
 
@@ -113,17 +120,18 @@ def _tick_structure_construction(player: Player, game_state: GameState) -> None:
                 message=f"{structure.structure_type.value} complete at {structure.position}",
                 position=structure.position,
             ))
-            _free_builders(player, structure.id)
+            _free_builders(player, structure.id, position=structure.position)
 
 
-def _free_builders(player: Player, structure_id: str) -> None:
-    """Clear build orders from all workers building this structure."""
+def _free_builders(player: Player, structure_id: str, *, position=None) -> None:
+    """On completion free adjacent builders; travelling workers finish their trip."""
     for unit in player.units:
         if unit.is_dead:
             continue
         if isinstance(unit.current_order, BuildOrder):
             if unit.current_order.structure_id == structure_id:
-                unit.current_order = None
+                if position is None or chebyshev_distance(unit.position, position) == 1:
+                    unit.current_order = None
 
 
 # ---------------------------------------------------------------------------
@@ -148,10 +156,23 @@ def _tick_production_queues(player: Player, game_state: GameState) -> None:
                 _place_unit(player, structure, item.unit_type, game_state)
             elif item.upgrade is not None:
                 player.upgrades.add(item.upgrade)
+                if item.upgrade == UpgradeType.PLATING:
+                    _plate_existing_units(player)
                 player.alerts.append(Alert(
                     alert_type=AlertType.RESEARCH_COMPLETE,
                     message=f"{item.upgrade.value} research complete",
                 ))
+
+
+def _plate_existing_units(player: Player) -> None:
+    """Plating also raises living units' max HP; current HP rises by the same amount."""
+    for unit in player.units:
+        if unit.is_dead:
+            continue
+        bonus = int(UNIT_STATS[unit.unit_type].hp * PLATING_HP_MULTIPLIER) - unit.max_hp
+        if bonus > 0:
+            unit.max_hp += bonus
+            unit.hp += bonus
 
 
 def _place_unit(
@@ -166,7 +187,7 @@ def _place_unit(
     # Apply plating upgrade to max HP
     max_hp = stats.hp
     if UpgradeType.PLATING in player.upgrades:
-        max_hp = int(max_hp * 1.15)
+        max_hp = int(max_hp * PLATING_HP_MULTIPLIER)
 
     occupied = unit_occupancy(game_state)
     struct_blocked = structure_blocking_cells(game_state)

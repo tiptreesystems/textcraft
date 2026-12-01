@@ -24,7 +24,6 @@ def generate_html(replay_data, output_path="replay.html"):
     html = HTML_TEMPLATE.replace("{{REPLAY_JSON}}", replay_json)
     html = html.replace("{{SPRITE_MANIFEST_JSON}}", sprite_manifest_json)
     html = html.replace("{{MAP_NAME}}", map_name)
-    html = html.replace("{{MAP_NAME_UPPER}}", map_name.upper())
 
     with open(output_path, "w") as f:
         f.write(html)

@@ -11,6 +11,7 @@ from textcraft.tournament.bradley_terry import (
     fit_bradley_terry,
 )
 from textcraft.tournament.elo import EloTable, pairwise_win_rates
+from textcraft.version import build_info
 from textcraft.tournament.reporting import (
     aggregate_metrics,
     format_leaderboard,
@@ -248,6 +249,7 @@ def write_swiss_report(
             {
                 "name": tournament_name,
                 "format": "swiss",
+                **build_info(),
                 "players": list(players),
                 "rounds_completed": len(rounds),
                 "games_per_matchup": games_per_matchup,

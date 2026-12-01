@@ -6,6 +6,7 @@ from typing import List, Optional, Set, Tuple
 
 from textcraft.config.game_config import (
     EXPANSION_THREAT_RADIUS,
+    OPTICS_VISION_BONUS,
     UNIT_STATS,
     AlertType,
     StructureType,
@@ -32,7 +33,7 @@ from textcraft.engine.map import (
 def _effective_vision(unit_type, upgrades: set) -> int:
     base = UNIT_STATS[unit_type].vision
     if UpgradeType.OPTICS in upgrades:
-        base += 2
+        base += OPTICS_VISION_BONUS
     return base
 
 
@@ -76,8 +77,6 @@ def compute_visible_cells(
                 continue
             from textcraft.config.game_config import STRUCTURE_STATS
             radius = STRUCTURE_STATS[struct.structure_type].vision
-            if UpgradeType.OPTICS in vision_player.upgrades:
-                radius += 2
             _add_visible_from(
                 game_map, struct.position, radius, visible,
                 observer_on_low=is_low_ground(game_map, struct.position[0], struct.position[1]),

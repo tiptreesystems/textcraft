@@ -2,8 +2,8 @@
 
 [Documentation index](README.md)
 
-The unit, structure, upgrade and economy settings are in
-[game_config.py](../textcraft/config/game_config.py).
+The default unit, structure, upgrade and economy settings are in
+[balance.yaml](../textcraft/config/balance.yaml).
 
 ## Game loop and tick order
 
@@ -16,25 +16,47 @@ Simulation ticks are not wall-clock seconds: a slow API call delays the next tic
 Each engine step runs the following phases in order:
 
 1. Increment the tick and reset transient alerts/events.
-2. Advance existing construction, production queues, research and lab cooldowns.
-   Builders must already be adjacent and must not have moved in the previous
-   non-attack movement phase. Newly completed structures are usable this step.
+2. Advance production queues, research and lab cooldowns.
 3. Validate and assign submitted orders. Existing standing orders continue unless
-   replaced. Resource-consuming orders deduct their cost when accepted.
-4. Resolve non-attack movement, then attack pursuit, then adjacent worker repair.
+   replaced. A new build order reserves its full cost on acceptance; pending sites left
+   with no assigned worker are refunded before construction runs.
+4. Advance construction with workers already adjacent, then resolve non-attack
+   movement (including foundation placement on arrival), attack pursuit and repair.
+   Newly completed buildings accept production/harvest orders on the following tick.
 5. Decrement attack cooldowns and resolve combat simultaneously.
 6. Resolve worker resource pickup and deposit.
-7. Advance orbital strikes and apply impacts.
+7. Advance orbital strikes: cancel any whose designating scout is dead (checked for all strikes
+   before any impact), then apply impacts.
 8. Remove dead entities, apply surrenders, then apply team-player CC-loss elimination.
 9. Recompute vision and memory, then check the win condition and tick limit.
 
 Non-attack movement prevents that unit from also attacking or harvesting in the
 same step. Attack pursuit may move and fire at the ordered target in one step.
-There is no automatic firing by idle units. Simultaneous damage permits mutual
-kills. An unreachable attack remains active: movement attempts to stage toward
-the target and emits an `ATTACK_TARGET_UNREACHABLE` alert. New attacks require a
-currently visible target. After contact is lost, pursuit uses the last-known location
-when available, but combat can still hit the hidden target if it is in weapon range.
+Builders may move and place a foundation in one step, but cannot make construction
+progress until the following tick. Cancellation/reassignment precedes construction work.
+**Automatic fire:** soldiers, marauders, strikers, enforcers and tanks that did not
+move this step and are idle (no order) or
+holding with fire allowed (`hold` defaults to `fire: true`) fire at a visible enemy
+unit already within range: army units before workers, then the nearest (Euclidean),
+then lowest HP. Exact ties break along `spawn_axis_bias` anchored at the shooter, so mirrored
+seats pick mirrored targets. They do not move or target structures; `move` orders never fire, and
+workers and scouts fire only on attack orders (`combat._auto_fire_target`). A current
+attack order is not treated as idle when its target disappears. Simultaneous damage
+permits mutual kills.
+
+**Attack pursuit:** A new attack requires a currently visible enemy unit or structure.
+Firing also requires current visibility, checked after movement. Visible targets
+are pursued into weapon range. When a target becomes hidden, its last observed
+position becomes a search destination, not a firing position. The unit approaches
+that tile, or the closest reachable tile, without tracking the hidden target's real
+location. Reacquisition resumes normal pursuit. The order remembers its sighting
+even if the observation's cell memory is later cleared.
+
+An observed target death clears the order and retains the usual death alert. An
+unobserved death does not end the search. Reaching the search destination without
+finding the target clears the order and emits `ATTACK_TARGET_LOST` once. A visible
+target with no reachable firing position instead retains its attack order and
+emits `ATTACK_TARGET_UNREACHABLE`. Shared ally vision counts only when enabled.
 
 Movement uses an eight-connected grid, Chebyshev ranges and A* pathfinding with
 occupancy checks. Elevation transitions require ramps. Units path around occupied and impassable cells.
@@ -59,43 +81,79 @@ separate layers. See [orders](orders.md) and [observations](observations.md).
 
 | Unit     | HP  | Damage | Range | Speed | Vision | Cooldown | Cost | Build Time | Tier |
 |----------|-----|--------|-------|-------|--------|----------|------|------------|------|
-| Worker   | 25  | 0      | 0     | 2     | 2      | 0        | 25   | 2 ticks    | 0    |
-| Scout    | 20  | 3      | 1     | 4     | 6      | 2        | 25   | 2 ticks    | 1    |
+| Worker   | 25  | 2      | 1     | 2     | 2      | 3        | 25   | 2 ticks    | 0    |
+| Scout    | 20  | 3      | 2     | 4     | 6      | 2        | 25   | 2 ticks    | 1    |
 | Soldier  | 40  | 10     | 2     | 2     | 3      | 2        | 50   | 3 ticks    | 1    |
-| Marauder | 30  | 15     | 4     | 2     | 4      | 2        | 60   | 3 ticks    | 1    |
+| Marauder | 30  | 14     | 3     | 2     | 4      | 2        | 60   | 3 ticks    | 1    |
 | Striker | 35  | 8      | 1     | 3     | 3      | 2        | 40   | 2 ticks    | 1    |
-| Enforcer   | 80  | 15     | 1     | 1     | 3      | 3        | 100  | 4 ticks    | 2    |
-| Tank     | 45  | 12     | 6     | 1     | 5      | 4        | 150  | 5 ticks    | 2    |
+| Enforcer   | 75  | 11     | 1     | 2     | 3      | 3        | 60   | 4 ticks    | 2    |
+| Tank     | 45  | 9      | 6     | 1     | 5      | 4        | 75   | 7 ticks    | 2    |
 
-**Tank:** Always deals 3×3 area damage centered on the ordered target (unit or structure). Has minimum range of 3 (cannot fire at adjacent targets).
+**Tank:** Always deals 3×3 area damage centered on its target (unit or structure). Has minimum range of 3 (cannot fire at adjacent targets). Damage to structures is doubled (`structure_damage_multiplier` 2.0, after the roll).
+
+**Enforcer:** Takes 20% less damage from enemy unit attacks with range 3 or more (marauders, tanks, including splash), applied with the matchup multiplier (`long_range_damage_reduction`, `LONG_RANGE_ATTACK_MIN_RANGE`). The Command Center gun and orbital strikes are unaffected.
 
 **Damage variance:** Each attack deals `damage ± 25%` (uniform random, integer-rounded).
 
-**High ground bonus:** +25% damage when attacking from high ground to low ground (**enemy units only**; structures are unaffected).
+**Elevation:** +25% damage when attacking from high ground down to low ground, and −25% when attacking from low ground up to high ground (**enemy units only**; structures are unaffected; ramps are neutral).
+
+High-ground mineral tiles (`R`, `resource_high`) have high elevation for visibility
+and damage calculations but remain impassable. Their extractors inherit that
+elevation as vision sources. Scouts have longer vision, not an exemption from
+cliff visibility. Tank unit-splash elevation uses the blast center, including when
+the selected target is an extractor on `R`; structure siege damage is unchanged.
 
 **Unit matchups:** Soldier, striker, and marauder form a rock-paper-scissors triangle. After variance (and high ground) are applied to outgoing damage, multiply final rolled damage vs enemy units by:
 
 | Attacker | Advantage | Disadvantage |
 |----------|-----------|--------------|
-| Soldier  | +30% vs striker | −40% vs marauder |
-| Striker | +20% vs marauder | −30% vs soldier |
-| Marauder | +40% vs soldier | −20% vs striker |
+| Soldier  | +30% vs striker | −35% vs marauder |
+| Striker | +35% vs marauder | −30% vs soldier |
+| Marauder | +35% vs soldier | −35% vs striker |
 
 No matchup modifier vs other unit types or structures.
 
-
 ## Structure Stats
+
+**Automatic Command Center defense:** Each completed CC fires at one visible enemy
+unit within Chebyshev radius 4 (a 9×9 square), for base damage 3 with a 1-tick
+cooldown: it can fire every tick, including while producing workers. After movement,
+the engine selects the nearest target by squared Euclidean distance, then lowest
+current HP, then position along `spawn_axis_bias` anchored at the CC (seat-neutral: mirrored
+CCs pick mirrored targets). Targets are selected before simultaneous
+combat damage. Normal vision rules apply, including the shared/private ally-vision
+setting. Attacks use normal variance and terrain modifiers, but no unit upgrades
+or unit-matchup bonuses. CCs never target structures or allies, and incomplete CCs
+do not fire. Model actions cannot direct, disable, or retarget CC attacks; no CC
+attack order exists. The weapon cooldown is independent of orbital-strike cooldowns.
+Other structures have no automatic weapon.
 
 | Structure      | HP  | Cost | Build Time | Vision | Prerequisite            |
 |----------------|-----|------|------------|--------|-------------------------|
-| Command Center | 500 | 400  | 20 ticks   | 4      | —                       |
+| Command Center | 500 | 250  | 20 ticks   | 4      | —                       |
 | Extractor      | 150 | 100  | 5 ticks    | 2      | —                       |
 | Barracks       | 200 | 150  | 8 ticks    | 3      | —                       |
-| Tech Lab       | 180 | 200  | 10 ticks   | 2      | Barracks                |
-| Machine Shop   | 180 | 200  | 10 ticks   | 2      | Barracks                |
-| Weapons Lab    | 200 | 500  | 15 ticks   | 2      | Tech Lab + Machine Shop |
+| Tech Lab       | 180 | 100  | 10 ticks   | 2      | Barracks                |
+| Machine Shop   | 180 | 100  | 10 ticks   | 2      | Barracks                |
+| Weapons Lab    | 200 | 100  | 15 ticks   | 2      | Machine Shop            |
 
-**Orbital Strike:** Cost 300 per launch. 5-tick countdown. 3x3 blast zone deals 200 damage to all units/structures in area. Cooldown of 30 ticks after firing.
+**Orbital Strike:** Cost 100 per launch. 5-tick countdown. 3x3 blast zone deals 200 damage to all units/structures in area, friend or foe, including Command Centers, which strikes can destroy. Cooldown of 30 ticks after firing.
+A launch needs one of the launcher's own living scouts within Chebyshev distance 6
+(`ORBITAL_STRIKE_DESIGNATOR_RANGE`) of the target that is not already designating a strike;
+teammates' scouts do not count. The engine picks the nearest such scout (ties: Euclidean
+distance, then the lab's seat-symmetric axis bias). It becomes the designating scout: its order
+is cleared, and move/attack/hold orders naming it are rejected per unit with `ORDER_FAILED`
+until the strike lands or is cancelled. The scout is not revealed; enemies see it only through
+normal vision. If it is dead or gone when strikes resolve (phase 7, after combat, including on
+the impact tick or after its owner is eliminated), the strike is cancelled: no damage, no
+refund, the lab cooldown continues, and every player gets an `ORBITAL_STRIKE_CANCELLED` alert.
+Designators are checked before any impact, so strikes landing on the same tick all land.
+All players receive the launcher ID and countdown each tick through impact. Only the launcher
+and teammates receive target coordinates and the designating scout, including with private ally
+observations. Enemy alerts never disclose the target position or the scout, even if visible.
+The target must be inside the map. An out-of-bounds target produces `ORDER_FAILED`
+without spending resources or starting the lab cooldown. A target on the map edge
+is valid even if part of its blast extends outside the map.
 
 ## Economy
 
@@ -109,14 +167,16 @@ No matchup modifier vs other unit types or structures.
   7. Repeat until the node is depleted, the extractor is destroyed, or the order is replaced
 
 - **Income:** Workers spend separate ticks picking up and depositing. They can deposit on an adjacent tile. Longer routes and congestion lower realized income.
-- **Displayed income:** The observation estimates income from assigned harvesters, base worker speed and the distance between each extractor and its nearest completed Command Center. Actual deposits depend on travel, pickup, drop-off and congestion.
+- **Displayed income:** The observation and replay show the resources deposited per tick over the last ten ticks (or the ticks elapsed so far).
 - **Capacity and depletion:** Each worker carries up to 8 resources. There is no worker limit per extractor. When the reserve runs out, workers carrying a load finish their delivery and other assigned workers idle. Resources carried by a worker are lost on death.
 
 - Resources are a single currency.
-- Costs are deducted immediately when an order is given (build, train, research, launch strike).
-- Cancellation refunds **75%** of the cost for structures **still under construction** or the **first item** in a production queue. Completed structures cannot be refunded; combat destruction loses invested resources.
-- Workers are produced from Command Centers (cost 25, build time 2 ticks). Workers build structures (must be **adjacent** to the build site, not on it), repair (restore 5 HP/tick to an adjacent **completed** structure with `hp < max_hp`; **costs 1 resource per repairing worker per tick**), and harvest resources. Workers cannot attack. Repair orders on structures **under construction** are rejected (`ORDER_FAILED`). If the player has 0 resources, repairs do not apply and a `REPAIR_STALLED_NO_RESOURCES` alert is generated.
-- **Structure construction:** Build orders require a **currently visible** cell (fog-of-war applies — memory or minimap history is not enough). For a **new** build, the cell must be **empty** and passable (extractors may target resource tiles). **Resuming** an interrupted build: issue `build` at the same position with the same structure type and any worker — the existing incomplete friendly structure continues with **no additional resource cost** (not rejected as occupied). The structure starts at **1 HP** and gains `max_hp / build_time` HP per worker per tick while `build_progress` counts down. Multiple adjacent workers speed both HP gain and build-time countdown **additively** (each worker contributes one tick of progress per game tick). Enemy attacks can damage structures under construction; at **0 HP** the structure is destroyed and resources are lost. Damage taken during construction **persists** — a completed structure's HP reflects damage suffered while building.
+- Train, research and strike costs are paid when ordered. A new build order also needs and reserves its full cost when accepted (`Player.build_reservations`, one per pending site); the site itself is not reserved. The foundation is placed with no further charge. If no foundation is ever placed, the reservation is refunded in full: on placement failure, or when no living worker is still assigned to the pending site (checked each tick after orders; `BUILD_CANCELLED` alert).
+- Incomplete construction cancellation refunds `floor(0.75 × original cost × remaining build ticks / total build ticks)`. At foundation placement this is 75% of cost; halfway built it is 37.5%; three-quarters built it is 18.75%. Remaining work, not current HP, determines the refund. Completed or destroyed buildings cannot be refunded.
+- Unit/research cancellation refunds `floor(0.90 × original cost)` regardless of progress. Specify `unit_type` or `upgrade`; one last matching queue item is removed per order. Repeated cancellations in a turn remove successive matching items. An unqualified `cancel` never cancels a completed structure's queue.
+- Workers are produced from Command Centers (cost 25, build time 2 ticks). Workers build structures (must be **adjacent** to the build site, not on it), repair (restore 5 HP/tick to an adjacent **completed** structure with `hp < max_hp`; **costs 1 resource per repairing worker per tick**), and harvest resources. Workers also accept ordinary `attack` orders (damage 2, melee range 1, cooldown 3 ticks). Attacking replaces their work order; workers do not attack automatically while idle, harvesting, building, or repairing. Repair orders on structures **under construction** are rejected (`ORDER_FAILED`). If the player has 0 resources, repairs do not apply and a `REPAIR_STALLED_NO_RESOURCES` alert is generated.
+- **Structure construction:** Build orders require a currently visible, empty, passable cell (extractors require a resource tile). Workers path to the closest reachable unoccupied adjacent cell, including diagonals, not onto the site. The order is rejected if the cost cannot be reserved. The first arrival rechecks occupancy and prerequisites and places the 1-HP foundation on that tick using the reservation. Failure produces `ORDER_FAILED`, refunds the reservation and clears the pending project. Other workers assigned to the same site/type share that foundation and reservation, even across separate orders.
+- **Construction progress:** Placement itself consumes a separate tick; no worker advances a foundation on its placement tick. From the next tick, adjacent workers continue automatically. Each worker contributes one remaining build tick and the corresponding HP gain, capped at the remaining work. Arriving workers contribute starting on the tick after arrival. Reissuing `build` on the same incomplete friendly structure resumes it without another charge. Damage does not add build work and persists at completion. Destruction or cancellation stops all assigned builders; there is no automatic replacement foundation. After completion, adjacent builders idle, but travelling builders finish their approach before idling.
 
 ## Tech Tree
 
@@ -125,32 +185,32 @@ Command Center ──→ Workers
       │
       ├──→ Extractor (resource pickup by workers)
       │
-      └──→ Barracks ──→ Scout, Soldier, Marauder, Striker
+      └──→ Barracks ──→ Scout, Soldier, Marauder, Striker (+ Enforcer, Tank with a Machine Shop)
               │
               ├──→ Tech Lab
-              │       ├── Optics (vision +2 units and structures)
-              │       └── Plating (+15% max HP for newly produced units)
+              │       ├── Optics (vision +1 units only)
+              │       └── Plating (+15% max HP, existing and new units)
               │
-              ├──→ Machine Shop ──→ unlocks Enforcer, Tank (from Barracks)
-              │       ├── Boosters (speed +1 all units)
-              │       └── Ordnance (damage +15% all units)
-              │
-              └──→ Weapons Lab (requires Tech Lab AND Machine Shop)
-                      └── Orbital Strike ability
+              └──→ Machine Shop ──→ unlocks Enforcer, Tank (trained at the Barracks)
+                      ├── Boosters (speed +1 scouts, soldiers, marauders, strikers)
+                      ├── Ordnance (damage +15% all units)
+                      └──→ Weapons Lab
+                              └── Orbital Strike ability (needs a designating scout)
 ```
 
 ## Research and game end
 
 | Upgrade | Research structure | Cost | Ticks | Effect |
 | --- | --- | ---: | ---: | --- |
-| Optics | Tech lab | 100 | 10 | +2 unit and structure vision |
-| Plating | Tech lab | 150 | 12 | +15% HP for newly produced units |
-| Boosters | Machine shop | 100 | 10 | +1 unit speed |
-| Ordnance | Machine shop | 150 | 12 | +15% base unit damage |
+| Optics | Tech lab | 50 | 10 | +1 vision for all units; no structure bonus |
+| Plating | Tech lab | 75 | 12 | +15% max HP for every unit; living units also gain the bonus (current HP rises by the same amount) |
+| Boosters | Machine shop | 75 | 10 | +1 speed for scouts, soldiers, marauders and strikers |
+| Ordnance | Machine shop | 75 | 12 | +15% base unit damage |
 
 Upgraded HP/base damage and cancellation refunds are truncated to integers.
-Damage rolls use integer rounding. The downhill bonus applies against enemy
-units, not structures. There is currently no corresponding uphill damage penalty.
+Damage rolls use integer rounding. Elevation modifiers (downhill +25%, uphill −25%)
+apply against enemy units, not structures; they scale base damage before the roll
+and are truncated to integers.
 
 Normal games start with 200 resources and two workers per command center unless
 the map overrides the setup. Destroying the opposing command centers wins normal
@@ -158,4 +218,10 @@ games. Custom maps can instead require elimination of all enemy units.
 Team command-center games continue while a teammate retains a command center.
 With the shipped rules, the engine declares a draw if play is still unresolved
 at tick 500. A runner can set an earlier limit with `--max-ticks`.
+
+**Early draws.** In command-center games, the tournament runner also estimates the
+maximum damage each side could deal before its tick limit, allowing for future
+production and orbital strikes. If no side could lose all its command centers,
+the runner ends the game with `end_reason: "no_win_possible"` in the replay.
+This check is enabled by default through `MatchConfig.end_when_no_win_possible`.
 See [maps](maps.md) for map-specific initial conditions.

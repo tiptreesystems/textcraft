@@ -135,7 +135,8 @@ def main() -> None:
         action="store_true",
         help="Play every matchup with both entrant side assignments",
     )
-    parser.add_argument("--anonymous", action="store_true")
+    parser.add_argument("--anonymous", action=argparse.BooleanOptionalAction, default=True,
+                        help="Hide opponent model names in LLM prompts; --no-anonymous shows them")
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--no-temperature", action="store_true")
     parser.add_argument(

@@ -9,7 +9,7 @@ Include at most one brief message per tick so your teammate knows your intention
 Example full response with orders and a message:
 
 ```json
-[{"action":"produce","structure_id":"abc123de","unit_type":"soldier"},{"action":"team_message","content":"Producing soldiers; defend my CC"}]
+[{"action":"produce","structure_id":"abc123de","unit_type":"worker"},{"action":"team_message","content":"Adding workers to grow my economy"}]
 ```
 
 ### Reading team chat in your state

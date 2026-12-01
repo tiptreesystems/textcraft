@@ -1,6 +1,6 @@
 [project]
 name = "textcraft"
-version = "1.0.0"
+version = "1.3.2"
 description = "A text-based real-time strategy game for LLM-vs-LLM competition"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -43,5 +43,6 @@ py-modules = []
 [tool.setuptools.package-data]
 "textcraft" = ["maps/pool/*.json"]
 "textcraft.agents" = ["*.md"]
+"textcraft.config" = ["balance.yaml"]
 "textcraft.replay" = ["templates/*.html", "sprites/*.png", "sprites/units/*.png", "sprites/buildings/*.png"]
 "textcraft.teacher" = ["codex_profiles.json", "prompts/*.md"]

@@ -40,6 +40,9 @@ class MatchConfig(BaseModel):
 
     map_name: str
     max_ticks: int = 500
+    # End as a draw as soon as no side can still destroy the other's Command Centers before
+    # max_ticks (textcraft/engine/dead_game.py).
+    end_when_no_win_possible: bool = True
     tick_timeout: float = 30.0
     swap_sides: bool = False
     history_window: int = 1
@@ -62,7 +65,7 @@ class MatchConfig(BaseModel):
     save_replay_html: bool = True  # also render HTML when saving a replay
     skills_p1: Optional[Union[HandbookRef, PlaceboRef]] = None
     skills_p2: Optional[Union[HandbookRef, PlaceboRef]] = None
-    anonymous: bool = False  # if True, hide opponent model names in LLM Match info
+    anonymous: bool = True  # hide opponent model names in LLM Match info; False shows them
     # Per map team_id (1-based): whether allies share vision/observations.
     # Missing keys default to True.
     shared_ally_observations: Dict[int, bool] = Field(default_factory=dict)
@@ -107,7 +110,7 @@ class TournamentConfig(BaseModel):
     retry_initial_seconds: float = 4.0
     retry_max_time: float = 64.0
     max_turn_time: float = 300.0
-    anonymous: bool = False  # hide opponent model names in LLM prompts when True
+    anonymous: bool = True  # hide opponent model names in LLM prompts; False shows them
     base_seed: int = 42
     concurrency: int = 2
     db_path: str = "data/tournaments.db"

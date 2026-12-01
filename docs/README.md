@@ -1,4 +1,4 @@
-# TextCraft v1.0.0 documentation
+# TextCraft v1.3.2 documentation
 
 To play a first game and open its replay, follow the [quickstart](../README.md#play-a-game).
 

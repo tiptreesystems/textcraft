@@ -1,12 +1,12 @@
 # 2v2 with and without chat
 
 The same two models play on both teams. One team has a chat channel, the other does
-not. There are three pairs: `beginner/`, `intermediate/` and `expert/`.
+not.
 
 ```bash
 textcraft-team-matchup --name chat --private-observations \
-  --team1-file main_experiments/2v2/expert/team1.json \
-  --team2-file main_experiments/2v2/expert/team2.json \
+  --team1-file main_experiments/2v2/team1.json \
+  --team2-file main_experiments/2v2/team2.json \
   --swap-sides --swap-team-players
 ```
 

@@ -22,6 +22,7 @@ if __package__ in (None, ""):
 
 from dotenv import load_dotenv
 
+from textcraft.config.prompt import render_balance
 from textcraft.skills.handbook import (
     Handbook,
     HandbookRef,
@@ -169,7 +170,7 @@ def teach(args: argparse.Namespace, generation: int) -> Handbook:
             real_opponent_names=args.opponents,
         ),
         real_opponent_names=args.opponents,
-        student_system_prompt=rules.read_text(encoding="utf-8"),
+        student_system_prompt=render_balance(rules.read_text(encoding="utf-8")),
         handbook_char_cap=args.handbook_chars,
         max_skills=args.max_skills,
         max_tool_calls=args.teacher_tool_calls,

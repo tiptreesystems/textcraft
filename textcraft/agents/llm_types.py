@@ -50,6 +50,8 @@ class LLMAgentConfig(BaseModel):
     map_height: Optional[int] = None
     win_condition: Optional[str] = None
     max_ticks: Optional[int] = None
+    # Prompt metadata only: the runner opts in when it enforces early draws.
+    end_when_no_win_possible: bool = False
     team_mode: bool = False
     shared_ally_observations: bool = True
     player_id: Optional[int] = None

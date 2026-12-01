@@ -153,15 +153,19 @@ def _serialize_order(order):
         d["target"] = list(order.target)
     elif order.action == "attack":
         d["target_id"] = order.target_id
+        d["searching"] = order.searching
+        d["last_seen_position"] = list(order.last_seen_position) if order.last_seen_position is not None else None
     elif order.action == "build":
         d["structure_type"] = order.structure_type.value
         d["position"] = list(order.position)
+        d["structure_id"] = order.structure_id
     elif order.action == "repair":
         d["target_id"] = order.target_id
     elif order.action == "harvest":
         d["extractor_id"] = order.extractor_id
         d["returning"] = bool(order.returning)
-    # hold — just action is enough
+    elif order.action == "hold" and not order.fire:
+        d["fire"] = False  # hold fire; a plain hold (fire allowed) is just the action
     return d
 
 
@@ -225,32 +229,9 @@ def capture_tick(state, orders=None):
                     struct_data["cooldown"] = s.cooldown
                 structures.append(struct_data)
 
-        # Compute player income (estimate from active harvesters)
-        import math
-        from textcraft.config.game_config import WORKER_CARRY_CAPACITY, UNIT_STATS, UnitType
-        from textcraft.engine.entities import HarvestOrder
-        from textcraft.engine.map import chebyshev_distance
-        worker_speed = UNIT_STATS[UnitType.WORKER].speed
-        income = 0.0
-        for u in p.units:
-            if u.is_dead or not isinstance(u.current_order, HarvestOrder):
-                continue
-            ext = state.get_structure(u.current_order.extractor_id)
-            if not ext or ext.is_dead or not ext.is_complete:
-                continue
-            node = state.get_resource_node(ext.position)
-            if not node or node.reserve <= 0:
-                continue
-            # Find nearest CC
-            best_cc_dist = float("inf")
-            for s2 in p.structures:
-                if not s2.is_dead and s2.is_complete and s2.structure_type == StructureType.COMMAND_CENTER:
-                    d = chebyshev_distance(ext.position, s2.position)
-                    if d < best_cc_dist:
-                        best_cc_dist = d
-            if best_cc_dist < float("inf"):
-                rt = 2 * math.ceil(max(best_cc_dist, 1) / worker_speed)
-                income += WORKER_CARRY_CAPACITY / rt
+        # Player income: resources actually deposited per tick over the recent window
+        from textcraft.engine.economy import measured_income
+        income = measured_income(p, state.tick)
 
         # Alerts
         alerts = []
@@ -268,6 +249,7 @@ def capture_tick(state, orders=None):
             "id": p.id,
             "team_id": p.team_id,
             "resources": p.resources,
+            "reserved": sum(p.build_reservations.values()),
             "income": round(income, 1),
             "units": units,
             "structures": structures,
@@ -277,11 +259,30 @@ def capture_tick(state, orders=None):
 
     strikes = []
     for st in state.orbital_strikes:
-        strikes.append({
+        record = {
             "pos": list(st.target),
             "owner": st.owner,
             "ticks_remaining": st.ticks_remaining,
-        })
+            "cancelled": st.cancelled,
+        }
+        if st.designator_id is not None:
+            from textcraft.engine.teams import is_enemy
+            from textcraft.engine.vision import compute_visible_cells
+
+            scout = state.get_unit(st.designator_id)
+            alive = scout is not None and not scout.is_dead
+            dpos = tuple(scout.position) if alive else st.designator_pos
+            record["designator_id"] = st.designator_id
+            record["designator_pos"] = list(dpos) if dpos is not None else None
+            # Spectator-only analysis field: enemies whose vision covers the scout's cell.
+            record["designator_visible_to"] = sorted(
+                p.id
+                for p in state.players
+                if dpos is not None
+                and is_enemy(state, p.id, st.owner)
+                and tuple(dpos) in compute_visible_cells(p, state.map, state)
+            )
+        strikes.append(record)
 
     # Resource node reserves (per-tick)
     resource_nodes = []
@@ -327,17 +328,37 @@ def capture_tick(state, orders=None):
 
 
 def capture_config():
-    """Return vision config constants for client-side fog of war."""
+    """Return vision config constants for client-side fog of war, orbital strike
+    geometry, resolved balance and its hash, plus the game version and build (``game_version``, ``git_commit``,
+    ``git_dirty``)."""
     from textcraft.config.game_config import (
-        UNIT_STATS, STRUCTURE_STATS,
+        OPTICS_VISION_BONUS, PRODUCTION_MAP, UNIT_STATS, STRUCTURE_STATS, UPGRADE_STRUCTURE,
     )
+    from textcraft.engine import orbital
+    from textcraft.version import build_info
+    from textcraft.config.balance import resolved_balance, balance_hash
+
     return {
+        **build_info(),
+        "balance": resolved_balance(),
+        "balance_hash": balance_hash(),
         "unit_vision": {k.value: v.vision for k, v in UNIT_STATS.items()},
         "unit_range": {k.value: v.range for k, v in UNIT_STATS.items()},
         "unit_min_range": {k.value: v.min_range for k, v in UNIT_STATS.items()},
         "unit_can_attack": {k.value: v.can_attack for k, v in UNIT_STATS.items()},
+        "unit_cost": {k.value: v.cost for k, v in UNIT_STATS.items()},
+        "unit_hp": {k.value: v.hp for k, v in UNIT_STATS.items()},
+        "unit_damage": {k.value: v.damage for k, v in UNIT_STATS.items()},
         "structure_vision": {k.value: v.vision for k, v in STRUCTURE_STATS.items()},
-        "optics_bonus": 2,
+        "optics_bonus": OPTICS_VISION_BONUS,
+        "optics_affects_structures": False,
+        "resource_high_is_elevated": True,
+        "attack_pursuit_version": 2,
+        "orbital_strike_radius": orbital.ORBITAL_STRIKE_RADIUS,
+        "orbital_designator_range": orbital.designator_range(),
+        "construction_cost_reserved_on_order": True,
+        "upgrade_structure": {k.value: v.value for k, v in UPGRADE_STRUCTURE.items()},
+        "production": {k.value: sorted(u.value for u in v) for k, v in PRODUCTION_MAP.items()},
     }
 
 

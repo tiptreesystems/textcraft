@@ -30,11 +30,11 @@ capture-score victory condition.
 
 | Map ID | Players | Nodes | Total reserve |
 | --- | ---: | ---: | ---: |
-| `simple_2p` | 2 | 2 | 4,000 |
-| `simple_map_control_2p` | 2 | 6 | 4,000 |
+| `simple_2p` | 2 | 2 | 4,800 |
+| `simple_map_control_2p` | 2 | 6 | 4,800 |
 | `bottleneck_2p` | 2 | 6 | 6,400 |
-| `simple_mounds_2p` | 2 | 2 | 4,000 |
-| `king_of_the_hill_2p` | 2 | 6 | 4,000 |
+| `simple_mounds_2p` | 2 | 2 | 4,800 |
+| `king_of_the_hill_2p` | 2 | 6 | 4,800 |
 | `simple_4p` | 4 | 4 | 8,000 |
 | `simple_map_control_4p` | 4 | 8 | 5,600 |
 | `king_of_the_hill_4p` | 4 | 8 | 5,600 |

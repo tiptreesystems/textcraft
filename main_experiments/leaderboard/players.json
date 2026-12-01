@@ -11,6 +11,9 @@
         "reasoning_effort": "xhigh",
         "allowed_openai_params": [
           "reasoning_effort"
+        ],
+        "additional_drop_params": [
+          "temperature"
         ]
       }
     },
@@ -35,18 +38,8 @@
       }
     },
     {
-      "id": "gpt-5.6-sol-high-no-scratchpad",
-      "model": "azure/gpt-5.6-sol",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "reasoning_effort": "high"
-      }
-    },
-    {
-      "id": "claude-opus-5-high-no-scratchpad",
-      "model": "anthropic/claude-opus-5",
+      "id": "claude-opus-5-5-high-no-scratchpad",
+      "model": "anthropic/claude-opus-5-5",
       "enable_scratchpad": false,
       "history_window": 1,
       "max_tokens": 10240,
@@ -65,55 +58,29 @@
       }
     },
     {
-      "id": "qwen3.8-2.4t-a95b-medium-scratchpad",
-      "model": "together_ai/Qwen/Qwen3.8-2.4T-A95B",
-      "enable_scratchpad": true,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "extra_body": {
-          "reasoning": {
-            "enabled": true
-          },
-          "reasoning_effort": "medium"
-        }
-      }
-    },
-    {
-      "id": "kimi-k3-high-scratchpad",
-      "model": "together_ai/moonshotai/Kimi-K3",
-      "enable_scratchpad": true,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "extra_body": {
-          "reasoning": {
-            "enabled": true
-          },
-          "reasoning_effort": "high"
-        }
-      }
-    },
-    {
-      "id": "grok-4.6-medium-no-scratchpad",
-      "model": "azure/grok-4.6",
+      "id": "gemini-4-argon-medium-no-scratchpad",
+      "model": "vertex_ai/gemini-4-argon",
       "enable_scratchpad": false,
       "history_window": 1,
       "max_tokens": 10240,
-      "output_token_limit_param": "max_completion_tokens",
       "litellm_extras": {
-        "reasoning_effort": "medium",
-        "allowed_openai_params": [
-          "reasoning_effort"
-        ],
+        "extra_body": {
+          "generationConfig": {
+            "thinkingConfig": {
+              "thinkingLevel": "MEDIUM",
+              "includeThoughts": true
+            }
+          }
+        },
         "additional_drop_params": [
           "temperature"
         ]
-      }
+      },
+      "prompt_cache_mode": "off"
     },
     {
-      "id": "gemini-3.1-pro-low-no-scratchpad",
-      "model": "vertex_ai/gemini-3.1-pro-preview",
+      "id": "gemini-3.8-flash-medium-no-scratchpad",
+      "model": "vertex_ai/gemini-3.8-flash",
       "enable_scratchpad": false,
       "history_window": 1,
       "max_tokens": 10240,
@@ -121,7 +88,7 @@
         "extra_body": {
           "generationConfig": {
             "thinkingConfig": {
-              "thinkingLevel": "LOW",
+              "thinkingLevel": "MEDIUM",
               "includeThoughts": true
             }
           }
@@ -129,61 +96,25 @@
       }
     },
     {
-      "id": "deepseek-v4-pro-low-no-scratchpad",
-      "model": "azure_ai/DeepSeek-V4-Pro",
+      "id": "gpt-6.1-sol-xhigh-no-scratchpad",
+      "model": "azure/gpt-6.1-sol",
       "enable_scratchpad": false,
       "history_window": 1,
       "max_tokens": 10240,
       "litellm_extras": {
-        "extra_body": {
-          "reasoning": {
-            "enabled": true
-          },
-          "reasoning_effort": "low"
-        },
-        "api_version": "2024-05-01-preview"
-      }
-    },
-    {
-      "id": "gemini-3.7-flash-high-no-scratchpad",
-      "model": "vertex_ai/gemini-3.7-flash",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "extra_body": {
-          "generationConfig": {
-            "thinkingConfig": {
-              "thinkingLevel": "HIGH",
-              "includeThoughts": true
-            }
-          }
-        }
-      }
-    },
-    {
-      "id": "claude-sonnet-5-high-no-scratchpad",
-      "model": "vertex_ai/claude-sonnet-5",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "thinking": {
-          "type": "adaptive",
-          "display": "summarized"
-        },
-        "output_config": {
-          "effort": "high"
-        },
+        "reasoning_effort": "xhigh",
+        "additional_drop_params": [
+          "temperature"
+        ],
         "allowed_openai_params": [
-          "thinking",
-          "output_config"
+          "reasoning_effort"
         ]
-      }
+      },
+      "output_token_limit_param": "max_completion_tokens"
     },
     {
       "id": "glm-5.3-high-no-scratchpad",
-      "model": "deepinfra/zai-org/GLM-5.3",
+      "model": "together_ai/zai-org/GLM-5.3",
       "enable_scratchpad": false,
       "history_window": 1,
       "max_tokens": 10240,
@@ -194,76 +125,14 @@
       }
     },
     {
-      "id": "gpt-5.6-terra-xhigh-no-scratchpad",
-      "model": "azure/gpt-5.6-terra",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "reasoning_effort": "xhigh"
-      }
-    },
-    {
-      "id": "glm-5.3-flash-high-scratchpad",
+      "id": "glm-5.3-flash-high-no-scratchpad",
       "model": "together_ai/zai-org/GLM-5.3-Flash",
-      "enable_scratchpad": true,
+      "enable_scratchpad": false,
       "history_window": 1,
       "max_tokens": 10240,
       "litellm_extras": {
         "extra_body": {
           "reasoning_effort": "high"
-        }
-      }
-    },
-    {
-      "id": "gpt-5.6-luna-xhigh-no-scratchpad",
-      "model": "azure/gpt-5.6-luna",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "reasoning_effort": "xhigh"
-      }
-    },
-    {
-      "id": "deepseek-v4-flash-high-no-scratchpad",
-      "model": "azure_ai/DeepSeek-V4-Flash",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "extra_body": {
-          "reasoning": {
-            "enabled": true
-          },
-          "reasoning_effort": "high"
-        },
-        "api_version": "2024-05-01-preview"
-      }
-    },
-    {
-      "id": "claude-haiku-4.5-off-no-scratchpad",
-      "model": "vertex_ai/claude-haiku-4-5",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "thinking": {
-          "type": "disabled"
-        }
-      }
-    },
-    {
-      "id": "qwen3.8-27b-medium-no-scratchpad",
-      "model": "openrouter/qwen/qwen3.8-27b",
-      "enable_scratchpad": false,
-      "history_window": 1,
-      "max_tokens": 10240,
-      "litellm_extras": {
-        "extra_body": {
-          "reasoning": {
-            "effort": "medium"
-          }
         }
       }
     }

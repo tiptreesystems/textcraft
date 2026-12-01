@@ -34,9 +34,16 @@ describes the fields.
 ## Change the balance
 
 Unit stats, costs, upgrades and combat rules are in
-[game_config.py](../textcraft/config/game_config.py). Update the rules text in
-[system_prompt.md](../textcraft/agents/system_prompt.md) to match, because models
-read their numbers from there.
+[balance.yaml](../textcraft/config/balance.yaml). The same file fills the numbers
+in the agents' rules, so the game and the prompt stay in agreement. To try a
+variant without editing it, write a YAML file with only the values you want to
+change and point to it:
+
+```bash
+TEXTCRAFT_BALANCE_CONFIG=my_balance.yaml textcraft-match --player1 economy --player2 rush
+```
+
+Replays record the balance settings they were played with.
 
 ## Add a teacher
 
@@ -50,8 +57,10 @@ pass its name to `textcraft-train train --teacher`.
 python -c "from importlib.metadata import version; print(version('textcraft'))"
 ```
 
-Replays in this version do not record the game version or Git commit, so save the
-output of `git rev-parse HEAD` with your results.
+Replays record `game_version`, `git_commit` and `git_dirty` under `config`, and
+tournament reports record them at the top level. Outside a Git checkout the Git
+fields are null. Change `GAME_VERSION` in [version.py](../textcraft/version.py)
+when you change the rules, so that your games can be told apart.
 
 ## Build the package
 

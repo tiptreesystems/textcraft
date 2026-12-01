@@ -22,7 +22,9 @@ Choose entrants and a checked-in map pool, repetitions per map, and whether to
 swap sides. Every unordered entrant pair plays the configured game set. For N
 entrants, M maps, R repetitions and S side slots (1 or 2), a fresh complete pool
 has N(N−1)/2 × M × R × S games. A game that reaches its tick limit unresolved is
-a draw. Reusing stored games can reduce the number of new games actually run.
+a draw. In v1.3.2 a Command Center game can also end in a draw early if neither
+side can destroy the opposing Command Centers in the remaining ticks.
+Reusing stored games can reduce the number of new games actually run.
 
 The player/model ID is the rating identity, distinct from the provider route.
 Use unique entrant IDs for different thinking/scratchpad/skill configurations.
@@ -57,7 +59,7 @@ Round-robin runs key slots by `(player_a_id, player_b_id, map, swapped)` in the 
 
 **Logging & cost:** `--log-dir` writes per-game LLM call JSON in each game folder under `p1/` or `p2/` (up to `p4/` in team games). With replays enabled, omitting `--log-dir` stores the calls alongside the replay. Retries remain in the same per-turn JSON. `response_cost_usd` sums all available numeric attempt costs and is `null` if none are available. The runner sums each seat's `total_cost_usd` in the game's `llm_stats` when printing run and cumulative pool totals.
 
-**Opponent identity:** By default, 1v1 tournament agents receive `- OPPONENT: …` in Match info (LiteLLM model id, or scripted bot class name such as `RushBot`). Pass `--anonymous` (or per-player `anonymous: true`) to hide names.
+**Opponent identity:** By default, agents are told only the opponent's slot (`- OPPONENT: P2`, `- PLAYER_NAMES: anonymous`), not its model. Pass `--no-anonymous` (or per-player `anonymous: false`) to add the name: the LiteLLM model id, or a scripted bot class name such as `RushBot`. A per-player setting overrides the tournament flag.
 
 ### Example player roster
 

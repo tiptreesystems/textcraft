@@ -182,6 +182,7 @@ def _render_key_events(
                     "resource_depleted",
                     "orbital_strike_detected",
                     "orbital_strike_impact",
+                    "orbital_strike_cancelled",
                 }:
                     msg = str(alert.get("msg"))
                     if transform_msg is not None:

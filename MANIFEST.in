@@ -3,3 +3,5 @@ recursive-include docs *.md
 include docs/assets/textcraft.svg
 include examples/README.md
 recursive-include main_experiments *.md *.json *.py
+
+include textcraft/config/balance.yaml

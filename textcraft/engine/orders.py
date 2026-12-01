@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from textcraft.config.game_config import (
-    CANCELLATION_REFUND_RATIO,
+    CONSTRUCTION_REFUND_RATIO,
+    QUEUE_REFUND_RATIO,
     ORBITAL_STRIKE_COOLDOWN,
     ORBITAL_STRIKE_COST,
     ORBITAL_STRIKE_COUNTDOWN,
@@ -44,6 +45,7 @@ from textcraft.engine.map import (
     is_passable,
     is_resource_tile,
 )
+from textcraft.engine.orbital import active_designator_ids, designator_range, find_designator
 from textcraft.engine.vision import compute_visible_cells
 
 
@@ -55,8 +57,8 @@ def validate_and_apply_orders(
     """
     Parse, validate, and apply a list of raw order dicts for a player.
 
-    Invalid orders are silently dropped. Resource costs are deducted
-    at order time.
+    Invalid orders produce ORDER_FAILED alerts. Construction is paid for at
+    foundation placement; other resource costs are deducted at order time.
     """
     player = game_state.get_player(player_id)
     ordered_units: Set[str] = set()
@@ -78,7 +80,7 @@ def validate_and_apply_orders(
             elif action == "attack":
                 _handle_attack(raw, player, game_state, ordered_units)
             elif action == "hold":
-                _handle_hold(raw, player, ordered_units)
+                _handle_hold(raw, player, game_state, ordered_units)
             elif action == "build":
                 _handle_build(raw, player, game_state, ordered_units)
             elif action == "produce":
@@ -88,7 +90,7 @@ def validate_and_apply_orders(
             elif action == "group":
                 _handle_group(raw, player)
             elif action == "launch_strike":
-                _handle_launch_strike(raw, player, game_state)
+                _handle_launch_strike(raw, player, game_state, ordered_units)
             elif action == "cancel":
                 _handle_cancel(raw, player)
             elif action == "set_rally":
@@ -273,6 +275,35 @@ def _assign_unit_order(
     ordered_units.add(unit.id)
 
 
+_DESIGNATING = "designating an orbital strike until impact or cancellation"
+
+
+def _drop_locked(
+    units: List[Unit],
+    player: Player,
+    game_state: GameState,
+    fail_text,
+    position: tuple = None,
+    positions: List[tuple] = None,
+) -> List[Unit]:
+    """Remove scouts that are designating an orbital strike; they take no orders.
+
+    One ORDER_FAILED alert lists the locked units (``fail_text(ids)`` builds its
+    text); the remaining units still carry out the order.
+    """
+    locked_ids = active_designator_ids(game_state, player.id)
+    locked = [u for u in units if u.id in locked_ids]
+    if not locked:
+        return units
+    _order_failed(
+        player,
+        fail_text(", ".join(u.id for u in locked)),
+        position,
+        positions,
+    )
+    return [u for u in units if u.id not in locked_ids]
+
+
 # ---------------------------------------------------------------------------
 # Order handlers
 # ---------------------------------------------------------------------------
@@ -284,6 +315,11 @@ def _handle_move(raw: dict, player: Player, game_state: GameState, ordered_units
     if not units:
         _order_failed(player, f"move to {target} failed — no valid owned units", _alert_point(target))
         return
+    units = _drop_locked(
+        units, player, game_state,
+        lambda ids: f"move {ids} to {target} failed — {_DESIGNATING}",
+        _alert_point(target),
+    )
 
     for unit in units:
         path = a_star(game_state.map, unit.position, target)
@@ -322,11 +358,10 @@ def _handle_attack(raw: dict, player: Player, game_state: GameState, ordered_uni
         _order_failed(
             player,
             f"attack failed — target {target_id} not visible",
-            target.position,
         )
         return
 
-    # Filter out non-combat units (e.g. workers)
+    # Respect attack capability (workers also support ordinary attack orders).
     combat_units = [u for u in units if UNIT_STATS[u.unit_type].can_attack]
     non_combat = [u for u in units if not UNIT_STATS[u.unit_type].can_attack]
 
@@ -336,16 +371,27 @@ def _handle_attack(raw: dict, player: Player, game_state: GameState, ordered_uni
 
     if not combat_units:
         return
+    combat_units = _drop_locked(
+        combat_units, player, game_state,
+        lambda ids: f"attack {target_id} failed for {ids} — {_DESIGNATING}",
+    )
 
     for unit in combat_units:
-        _assign_unit_order(unit, AttackOrder(target_id=target_id), player, ordered_units, "attack")
+        _assign_unit_order(unit, AttackOrder(target_id=target_id, last_seen_position=tuple(target.position)), player, ordered_units, "attack")
 
 
-def _handle_hold(raw: dict, player: Player, ordered_units: Set[str]) -> None:
+def _handle_hold(raw: dict, player: Player, game_state: GameState, ordered_units: Set[str]) -> None:
     unit_ids = raw.get("unit_ids", [])
+    fire = raw.get("fire", True)
+    if not isinstance(fire, bool):
+        raise ValueError("hold fire must be true or false")
     units = _get_own_units(player, unit_ids)
+    units = _drop_locked(
+        units, player, game_state,
+        lambda ids: f"hold failed for {ids} — {_DESIGNATING}",
+    )
     for unit in units:
-        _assign_unit_order(unit, HoldOrder(), player, ordered_units, "hold")
+        _assign_unit_order(unit, HoldOrder(fire=fire), player, ordered_units, "hold")
 
 
 def _handle_build(raw: dict, player: Player, game_state: GameState, ordered_units: Set[str]) -> None:
@@ -415,36 +461,128 @@ def _handle_build(raw: dict, player: Player, game_state: GameState, ordered_unit
         )
         return
 
-    # Check resources
-    if player.resources < stats.cost:
-        _order_failed(
-            player,
-            f"{fail_ctx} failed — insufficient resources (need {stats.cost}, have {player.resources})",
-            position,
-        )
-        return
-
-    # Deduct resources once for the new structure
-    player.resources -= stats.cost
-
-    # Create the structure (under construction, starts at 1 HP)
-    struct = Structure(
-        id=game_state.new_id(),
-        owner=player.id,
-        structure_type=structure_type,
-        hp=1,
-        max_hp=stats.hp,
-        position=position,
-        build_progress=stats.build_time,
-    )
-    player.structures.append(struct)
-
+    # The cost is reserved now, so it cannot be spent while workers travel; the
+    # tile is not. Placement is validated when the first assigned worker reaches
+    # adjacency; if no foundation is ever placed the reservation is refunded.
+    key = reservation_key(structure_type, position)
+    if key not in player.build_reservations:
+        if player.resources < stats.cost:
+            _order_failed(
+                player,
+                f"{fail_ctx} failed — insufficient resources (need {stats.cost}, have {player.resources})",
+                position,
+            )
+            return
+        player.resources -= stats.cost
+        player.build_reservations[key] = stats.cost
     for worker in workers:
         _assign_unit_order(
             worker,
-            BuildOrder(structure_type=structure_type, position=position, structure_id=struct.id),
+            BuildOrder(structure_type=structure_type, position=position),
             player, ordered_units, "build",
         )
+
+
+def reservation_key(structure_type: StructureType, position: Tuple[int, int]) -> str:
+    """Key of the cost reservation for a pending (not yet placed) build site."""
+    return f"{structure_type.value}@{position[0]},{position[1]}"
+
+
+def _refund_reservation(player: Player, key: str) -> int:
+    refund = player.build_reservations.pop(key, 0)
+    player.resources += refund
+    return refund
+
+
+def release_abandoned_reservations(game_state: GameState) -> None:
+    """Refund reservations of pending sites that no living worker is assigned to.
+
+    Runs after orders each tick, so reassigning, holding or losing every builder
+    before a foundation is placed returns the full reserved cost.
+    """
+    for player in game_state.players:
+        if not player.build_reservations:
+            continue
+        pending = {
+            reservation_key(u.current_order.structure_type, u.current_order.position)
+            for u in player.units
+            if not u.is_dead and isinstance(u.current_order, BuildOrder)
+            and u.current_order.structure_id is None
+        }
+        for key in [k for k in player.build_reservations if k not in pending]:
+            refund = _refund_reservation(player, key)
+            structure_type, xy = key.split("@")
+            position = tuple(int(v) for v in xy.split(","))
+            player.alerts.append(Alert(
+                alert_type=AlertType.BUILD_CANCELLED,
+                message=(f"Pending {structure_type} at {position} cancelled before placement "
+                         f"(no assigned worker) — {refund} refunded"),
+                position=position,
+            ))
+
+
+def place_build_foundation(worker: Unit, player: Player, game_state: GameState) -> None:
+    """Place/join a foundation on arrival; this never advances construction."""
+    from textcraft.engine.map import chebyshev_distance
+
+    order = worker.current_order
+    if not isinstance(order, BuildOrder) or worker.is_dead:
+        return
+    if chebyshev_distance(worker.position, order.position) != 1:
+        return
+    if order.structure_id is not None:
+        structure = game_state.get_structure(order.structure_id)
+        if structure is None or structure.is_dead or structure.is_complete:
+            worker.current_order = None
+        return
+
+    position = order.position
+    stats = STRUCTURE_STATS[order.structure_type]
+    key = reservation_key(order.structure_type, position)
+    reserved = key in player.build_reservations
+    structure = _structure_at_position(game_state, position)
+    reason = None
+    if structure is not None:
+        if structure.owner != player.id or structure.structure_type != order.structure_type:
+            reason = "position already occupied"
+    elif not is_cell_empty(game_state, position):
+        reason = "position already occupied"
+    elif not _has_prerequisites(player, stats.prerequisites):
+        reason = "missing prerequisites"
+    elif not reserved and player.resources < stats.cost:
+        # Only orders created without a reservation (e.g. hand-built states) pay now.
+        reason = f"insufficient resources (need {stats.cost}, have {player.resources})"
+
+    # Bind all workers on this project, including those still travelling, so a
+    # later cancellation/destruction cannot make them lay a replacement for free.
+    assigned = [
+        unit for unit in player.units
+        if not unit.is_dead and isinstance(unit.current_order, BuildOrder)
+        and unit.current_order.structure_id is None
+        and unit.current_order.position == position
+        and unit.current_order.structure_type == order.structure_type
+    ]
+    if reason is not None:
+        refund = _refund_reservation(player, key)
+        note = f"; {refund} refunded" if refund else ""
+        _order_failed(player, f"build {order.structure_type.value} at {position} failed — {reason}{note}", position)
+        for unit in assigned:
+            unit.current_order = None
+        return
+    if structure is None:
+        if reserved:
+            player.build_reservations.pop(key)
+        else:
+            player.resources -= stats.cost
+        structure = Structure(
+            id=game_state.new_id(), owner=player.id, structure_type=order.structure_type,
+            hp=1, max_hp=stats.hp, position=position, build_progress=stats.build_time,
+        )
+        player.structures.append(structure)
+    for unit in assigned:
+        unit.current_order.structure_id = structure.id
+    if structure.is_complete:
+        worker.current_order = None
 
 
 def _handle_produce(raw: dict, player: Player, game_state: GameState) -> None:
@@ -556,7 +694,7 @@ def _handle_group(raw: dict, player: Player) -> None:
 
 
 def _handle_launch_strike(
-    raw: dict, player: Player, game_state: GameState
+    raw: dict, player: Player, game_state: GameState, ordered_units: Set[str]
 ) -> None:
     struct_id = raw["structure_id"]
     target = _coerce_point(raw["target"])
@@ -571,6 +709,13 @@ def _handle_launch_strike(
     if structure.cooldown is not None and structure.cooldown > 0:
         _order_failed(player, "launch_strike failed — weapons lab on cooldown")
         return
+    if not in_bounds(game_state.map, *target):
+        _order_failed(
+            player,
+            f"launch_strike at {target} failed — target outside map bounds",
+            target,
+        )
+        return
 
     if player.resources < ORBITAL_STRIKE_COST:
         _order_failed(
@@ -579,14 +724,36 @@ def _handle_launch_strike(
         )
         return
 
+    scout, reason, hint_pos = find_designator(game_state, player, target, tuple(structure.position))
+    if scout is None:
+        _order_failed(
+            player,
+            f"launch_strike at {target} failed — needs one of your scouts within "
+            f"{designator_range()} tiles of the target, not already designating a strike ({reason})",
+            target,
+            positions=[hint_pos] if hint_pos else None,
+        )
+        return
+
     player.resources -= ORBITAL_STRIKE_COST
     structure.cooldown = ORBITAL_STRIKE_COOLDOWN
+
+    # The designating scout drops its order and is locked until impact or cancellation.
+    if scout.id in ordered_units:
+        _order_failed(
+            player,
+            f"launch_strike overrides earlier order for unit {scout.id} — it is designating the strike",
+        )
+    scout.current_order = None
+    ordered_units.add(scout.id)
 
     game_state.orbital_strikes.append(OrbitalStrike(
         owner=player.id,
         target=target,
         ticks_remaining=ORBITAL_STRIKE_COUNTDOWN,
         weapons_lab_id=structure.id,
+        designator_id=scout.id,
+        designator_pos=tuple(scout.position),
     ))
 
 
@@ -597,18 +764,34 @@ def _handle_cancel(raw: dict, player: Player) -> None:
         _order_failed(player, f"cancel at {struct_id} failed — structure not found")
         return
 
-    # Cancel structure under construction
-    if structure.build_progress is not None:
-        refund = int(STRUCTURE_STATS[structure.structure_type].cost * CANCELLATION_REFUND_RATIO)
-        player.resources += refund
-        structure.is_dead = True
+    if "unit_type" in raw and "upgrade" in raw:
+        _order_failed(player, f"cancel at {struct_id} failed — specify unit_type or upgrade, not both")
         return
 
-    # Cancel first item in production queue
-    if structure.production_queue:
-        item = structure.production_queue.pop(0)
-        refund = int(item.cost * CANCELLATION_REFUND_RATIO)
-        player.resources += refund
+    if "unit_type" in raw or "upgrade" in raw:
+        field = "unit_type" if "unit_type" in raw else "upgrade"
+        kind = UnitType(raw[field]) if field == "unit_type" else UpgradeType(raw[field])
+        for index in range(len(structure.production_queue) - 1, -1, -1):
+            item = structure.production_queue[index]
+            if getattr(item, field) == kind:
+                structure.production_queue.pop(index)
+                player.resources += int(item.cost * QUEUE_REFUND_RATIO)
+                return
+        _order_failed(player, f"cancel {kind.value} at {struct_id} failed — no matching queued item")
+        return
+
+    if structure.is_complete:
+        _order_failed(player, f"cancel at {struct_id} failed — completed structure; specify unit_type or upgrade to cancel a queued item")
+        return
+
+    stats = STRUCTURE_STATS[structure.structure_type]
+    remaining = max(0, min(structure.build_progress, stats.build_time))
+    refund = int(stats.cost * CONSTRUCTION_REFUND_RATIO * remaining / stats.build_time)
+    player.resources += refund
+    structure.is_dead = True
+    for worker in player.units:
+        if isinstance(worker.current_order, BuildOrder) and worker.current_order.structure_id == struct_id:
+            worker.current_order = None
 
 
 def _handle_set_rally(raw: dict, player: Player, game_state: GameState) -> None:

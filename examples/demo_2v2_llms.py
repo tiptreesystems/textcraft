@@ -164,7 +164,8 @@ def main():
     parser.add_argument("--player3", default="random", help="Team 2 top-right (slot 3)")
     parser.add_argument("--player4", default="random", help="Team 2 bottom-right (slot 4)")
     parser.add_argument("--swap-sides", action="store_true", help="Swap teams to opposite map sides")
-    parser.add_argument("--anonymous", action="store_true", help="Hide model names in prompts")
+    parser.add_argument("--anonymous", action=argparse.BooleanOptionalAction, default=True,
+                        help="Hide opponent model names in LLM prompts; --no-anonymous shows them")
     parser.add_argument(
         "--conversation",
         choices=["both", "team1", "team2"],

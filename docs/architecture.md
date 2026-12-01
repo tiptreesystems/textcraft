@@ -29,7 +29,7 @@ and retries. Tournament runners schedule matches and save results.
 | --- | --- |
 | `examples/` | Commands to play and run tournaments |
 | `main_experiments/` | Leaderboard, 2v2 and skill training, with their rosters |
-| `textcraft/config/game_config.py` | Unit/structure stats, upgrade tables, terrain and constants |
+| [textcraft/config/balance.yaml](../textcraft/config/balance.yaml) | Shipped unit and structure stats, costs, upgrades, and combat rules used by the engine and agent prompts |
 | `textcraft/engine/` | Pydantic state, maps, orders, movement, production, combat, vision and ticks |
 | `textcraft/rendering/` | Fog-limited text observations, minimap and alerts |
 | `textcraft/agents/` | Agent interfaces, LiteLLM wrapper, prompt templates and scripted bots |

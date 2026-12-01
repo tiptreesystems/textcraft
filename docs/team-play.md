@@ -56,8 +56,8 @@ Preview the schedule without API calls, database writes or games:
 
 ```bash
 python examples/run_team_matchup.py --name preview \
-  --team1-file main_experiments/2v2/expert/team1.json \
-  --team2-file main_experiments/2v2/expert/team2.json \
+  --team1-file main_experiments/2v2/team1.json \
+  --team2-file main_experiments/2v2/team2.json \
   --swap-sides --swap-team-players --dry-run
 ```
 

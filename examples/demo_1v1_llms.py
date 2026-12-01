@@ -175,7 +175,8 @@ def main():
     parser.add_argument("--log-dir", default="logs/1v1", help="Directory to dump per-call JSON logs")
     parser.add_argument("--live", action="store_true", help="Open live viewer in browser")
     parser.add_argument("--live-port", type=int, default=8765, help="Port for live viewer (default: 8765)")
-    parser.add_argument("--anonymous", action="store_true", help="Hide model names in LLM prompts")
+    parser.add_argument("--anonymous", action=argparse.BooleanOptionalAction, default=True,
+                        help="Hide opponent model names in LLM prompts; --no-anonymous shows them")
     parser.add_argument("--map", default="simple_2p", help="Map name (without .json) from maps/pool/ (default: simple_2p)")
     parser.add_argument("--seed", type=int, default=42, help="RNG seed (default: 42)")
     parser.add_argument(

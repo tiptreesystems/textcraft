@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Set, Tuple
 
-from textcraft.config.game_config import WORKER_CARRY_CAPACITY, AlertType, StructureType
+from textcraft.config.game_config import INCOME_WINDOW_TICKS, WORKER_CARRY_CAPACITY, AlertType, StructureType
 from textcraft.engine.entities import Alert, GameState, HarvestOrder, Player, Structure
 from textcraft.engine.map import worker_on_matching_resource_elevation
 
@@ -29,6 +29,13 @@ def _nearest_cc(player: Player, position: Tuple[int, int]) -> Optional[Structure
                 best_dist = dist
                 best = s
     return best
+
+
+def measured_income(player: Player, tick: int) -> float:
+    """Resources per tick the player's workers deposited over the last INCOME_WINDOW_TICKS ticks."""
+    window = max(1, min(INCOME_WINDOW_TICKS, tick))
+    total = sum(amount for t, amount in player.deposits.items() if tick - window < t <= tick)
+    return total / window
 
 
 def resolve_economy(game_state: GameState) -> None:
@@ -91,6 +98,8 @@ def resolve_economy(game_state: GameState) -> None:
                 cc = _nearest_cc(player, unit.position)
                 if cc and _adjacent(unit.position, cc.position):
                     player.resources += unit.carrying
+                    tick = game_state.tick
+                    player.deposits[tick] = player.deposits.get(tick, 0) + unit.carrying
                     unit.carrying = 0
                     game_state.acted_unit_ids.add(unit.id)
                     # If extractor is gone or node depleted, clear order after deposit
@@ -102,6 +111,11 @@ def resolve_economy(game_state: GameState) -> None:
                             unit.current_order = None
                         else:
                             order.returning = False
+
+    # Keep only the deposits the income window can still use.
+    for player in game_state.players:
+        for t in [t for t in player.deposits if t <= game_state.tick - INCOME_WINDOW_TICKS]:
+            del player.deposits[t]
 
     # Sweep: clear harvest orders on depleted nodes for in-transit workers
     # and fire RESOURCE_DEPLETED alerts

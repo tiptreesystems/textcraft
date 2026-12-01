@@ -42,12 +42,16 @@ runner with `--tick-timeout`. Check the runner's `--help` for defaults.
 The [bundled rules](../textcraft/agents/system_prompt.md) cover units, structures,
 research, economy, combat, terrain, and the order format. The agent adds instructions
 for the enabled scratchpad, observation memory, team vision, and chat settings.
+The game renders numeric values in the rules from the active
+[balance configuration](../textcraft/config/balance.yaml).
 
 The `Match info` block identifies the seat, map, dimensions, objective, and tick
 limit. In 1v1 it identifies the opposing seat. In team games it lists the teams
 and players, marks the reader's seat, and updates the roster when a player is defeated.
-The match and tournament CLIs show model or bot names by default. Use
-`--anonymous` to hide them while retaining the player and team identifiers.
+The match and tournament CLIs hide model names by default. Use `--no-anonymous`
+to show them. A tournament player's explicit `anonymous` setting overrides the
+match default. If you construct `LLMAgentConfig` directly, set `anonymous=True`
+to hide names.
 
 ## Context window management
 

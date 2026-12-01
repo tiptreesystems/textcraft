@@ -7,6 +7,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from textcraft.config.game_config import (
     MAX_TICKS,
+    WORKERS_PER_COMMAND_CENTER,
     STARTING_RESOURCES,
     STRUCTURE_STATS,
     UNIT_STATS,
@@ -26,11 +27,10 @@ from textcraft.engine.movement import (
     unit_occupancy,
 )
 
-WORKERS_PER_COMMAND_CENTER = 2
-from textcraft.engine.orders import validate_and_apply_orders
+from textcraft.engine.orders import release_abandoned_reservations, validate_and_apply_orders
 from textcraft.engine.combat import resolve_combat
 from textcraft.engine.economy import resolve_economy
-from textcraft.engine.production import resolve_production
+from textcraft.engine.production import resolve_construction, resolve_production
 from textcraft.engine.orbital import resolve_orbital_strikes
 from textcraft.engine.teams import (
     apply_surrenders,
@@ -39,6 +39,7 @@ from textcraft.engine.teams import (
     teams_from_map,
 )
 from textcraft.engine.vision import compute_visible_cells, generate_vision_alerts, update_memory
+from textcraft.engine.pursuit import clear_observed_deaths, refresh_tracks
 
 
 class GameEngine:
@@ -75,16 +76,14 @@ class GameEngine:
         from textcraft.engine.replay_events import clear_replay_events
 
         clear_replay_events(self.state)
-        # Preserve last tick's acted units so production (which runs before
-        # movement) can make "stationary for a full tick" decisions.
+        # Retain previous action bookkeeping for consumers of the game state.
         self.state.acted_unit_ids_prev = set(self.state.acted_unit_ids)
         # Replace the set (more robust than mutating in-place with Pydantic models)
         self.state.acted_unit_ids = set()
         self.state.fired_unit_ids = set()
         self.state.kill_attributions = {}
 
-        # Phase 1: Production & construction (before orders so just-completed
-        # structures are available for harvest/produce orders this tick)
+        # Phase 1: Queued production/research and ability cooldowns.
         resolve_production(self.state)
 
         # Phase 2: Order assignment (defeated players cannot influence the game)
@@ -97,17 +96,24 @@ class GameEngine:
                 player.id,
             )
 
-        # Phase 3: Movement
+        # Phase 3: Construction work, then movement and foundation placement.
+        # Orders (including cancellation) take effect before this tick's work;
+        # pending sites left without builders get their reserved cost back.
+        release_abandoned_reservations(self.state)
+        resolve_construction(self.state)
         self._resolve_movement()
 
         # Phase 4: Combat
-        # Tick down per-unit attack cooldowns (units can only attack when 0)
+        # Units and automatic structure defenses can attack only when ready.
         for player in self.state.players:
             for unit in player.units:
                 if unit.is_dead:
                     continue
                 if unit.attack_cooldown_remaining > 0:
                     unit.attack_cooldown_remaining -= 1
+            for structure in player.structures:
+                if not structure.is_dead and structure.attack_cooldown_remaining > 0:
+                    structure.attack_cooldown_remaining -= 1
         resolve_combat(self.state, self.rng)
 
         # Phase 5: Economy
@@ -138,6 +144,7 @@ class GameEngine:
         """Move units in two phases: non-attack orders, then attack pursuit."""
         from textcraft.engine.replay_events import record_move
 
+        refresh_tracks(self.state)
         non_attack_moves = resolve_non_attack_movement(self.state, self.rng)
         for unit_id, start_pos, end_pos in non_attack_moves:
             self.state.acted_unit_ids.add(unit_id)
@@ -159,6 +166,7 @@ class GameEngine:
         from textcraft.engine.replay_events import record_death
 
         generate_death_alerts(self.state)
+        clear_observed_deaths(self.state)
 
         for player in self.state.players:
             for unit in player.units:
@@ -205,6 +213,7 @@ class GameEngine:
         """Recalculate vision for all players and update memory."""
         from textcraft.engine.teams import is_same_team
 
+        refresh_tracks(self.state)
         for player in self.state.players:
             visible = compute_visible_cells(player, self.state.map, self.state)
             update_memory(player, self.state, visible)
