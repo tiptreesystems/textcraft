@@ -1,0 +1,25 @@
+{
+  "source_db": "data/swiss_tournaments.db",
+  "source_name": "leaderboard",
+  "leaderboard_dir": "runs/matchmaking",
+  "new_player": {
+    "id": "gpt-6-luna-xhigh-no-scratchpad",
+    "model": "azure/gpt-6-luna",
+    "enable_scratchpad": false,
+    "history_window": 1,
+    "max_tokens": 10240,
+    "output_token_limit_param": "max_completion_tokens",
+    "litellm_extras": {
+      "reasoning_effort": "xhigh",
+      "additional_drop_params": ["temperature"],
+      "allowed_openai_params": ["reasoning_effort"]
+    }
+  },
+  "new_player_cost_per_game": 0.13,
+  "games": 20,
+  "games_per_map_visit": 2,
+  "max_games_per_opponent": 10,
+  "prior_sd": 400,
+  "shortlist_tolerance": 0.10,
+  "concurrency": 2
+}
