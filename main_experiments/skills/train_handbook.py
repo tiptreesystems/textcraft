@@ -31,6 +31,11 @@ from textcraft.skills.handbook import (
 )
 from textcraft.teacher.codex_config import codex_session_config, load_codex_profiles
 from textcraft.teacher.codex_runner import doctor, run_codex_teacher_session
+from textcraft.teacher.litellm_runner import (
+    LiteLLMTeacherSessionConfig,
+    litellm_doctor,
+    run_litellm_teacher_session,
+)
 from textcraft.teacher.session import (
     load_or_create_anonymizer_config,
     prepare_teacher_session,
@@ -154,6 +159,54 @@ def handbook_path(out_dir: Path, generation: int) -> Path:
     return out_dir / "handbooks" / LINEAGE_ID / f"gen_{generation}.json"
 
 
+def resolve_teacher_backend(
+    teacher: str,
+    requested_backend: str = "auto",
+) -> tuple[str, str]:
+    """Return ``(backend, resolved_target)`` for a teacher specification.
+
+    ``backend`` is either ``"codex"`` (where ``resolved_target`` is a profile
+    name in ``codex_profiles.json``) or ``"litellm"`` (where
+    ``resolved_target`` is a LiteLLM model string).
+    """
+    profiles = load_codex_profiles().profiles
+    is_profile = teacher in profiles
+
+    if requested_backend == "codex":
+        if not is_profile:
+            raise SystemExit(
+                f"unknown Codex teacher profile {teacher!r}; available: "
+                f"{', '.join(sorted(profiles))}. Use --teacher-backend litellm "
+                "for arbitrary LiteLLM models."
+            )
+        return "codex", teacher
+
+    if requested_backend == "litellm":
+        if is_profile:
+            profile = profiles[teacher]
+            model = profile.model
+            if profile.provider.id == "openrouter" and not model.startswith("openrouter/"):
+                model = f"openrouter/{model}"
+            return "litellm", model
+        return "litellm", teacher
+
+    # auto: prefer Codex when a named profile is requested and Codex CLI matches;
+    # otherwise use LiteLLM directly (no pinned Codex CLI required).
+    if is_profile:
+        try:
+            check = doctor(teacher)
+            if check.get("version_matches"):
+                return "codex", teacher
+        except (OSError, RuntimeError):
+            pass
+        profile = profiles[teacher]
+        model = profile.model
+        if profile.provider.id == "openrouter" and not model.startswith("openrouter/"):
+            model = f"openrouter/{model}"
+        return "litellm", model
+    return "litellm", teacher
+
+
 def teach(args: argparse.Namespace, generation: int) -> Handbook:
     """Write handbook ``generation`` from every training game played so far."""
     target = handbook_path(args.out_dir, generation)
@@ -177,32 +230,54 @@ def teach(args: argparse.Namespace, generation: int) -> Handbook:
         max_total_tokens=250_000,
         max_usd=12.0,
     )
-    config = codex_session_config(
-        args.teacher,
-        lineage_id=LINEAGE_ID,
-        generation=generation,
-        evidence_roots=[prepared.evidence_root],
-        timeout_seconds=args.teacher_timeout,
-    ).model_copy(
-        update={
-            "max_tool_calls": args.teacher_tool_calls,
-            "handbook_char_cap": args.handbook_chars,
-            "max_skills": args.max_skills,
-        }
+    backend, resolved_target = resolve_teacher_backend(
+        args.teacher, getattr(args, "teacher_backend", "auto")
     )
-    result = run_codex_teacher_session(
-        config=config,
-        session_dir=session_dir,
-        system_prompt=prepared.system_prompt,
-        task_prompt=prepared.task_prompt,
-    )
+    if backend == "codex":
+        config = codex_session_config(
+            resolved_target,
+            lineage_id=LINEAGE_ID,
+            generation=generation,
+            evidence_roots=[prepared.evidence_root],
+            timeout_seconds=args.teacher_timeout,
+        ).model_copy(
+            update={
+                "max_tool_calls": args.teacher_tool_calls,
+                "handbook_char_cap": args.handbook_chars,
+                "max_skills": args.max_skills,
+            }
+        )
+        result = run_codex_teacher_session(
+            config=config,
+            session_dir=session_dir,
+            system_prompt=prepared.system_prompt,
+            task_prompt=prepared.task_prompt,
+        )
+    else:
+        config = LiteLLMTeacherSessionConfig(
+            model=resolved_target,
+            model_route=resolved_target,
+            lineage_id=LINEAGE_ID,
+            generation=generation,
+            evidence_roots=[prepared.evidence_root],
+            timeout_seconds=args.teacher_timeout,
+            max_tool_calls=args.teacher_tool_calls,
+            handbook_char_cap=args.handbook_chars,
+            max_skills=args.max_skills,
+        )
+        result = run_litellm_teacher_session(
+            config=config,
+            session_dir=session_dir,
+            system_prompt=prepared.system_prompt,
+            task_prompt=prepared.task_prompt,
+        )
     if result.status != "success" or result.handbook is None:
         raise SystemExit(
             f"teacher session failed ({result.status}): {result.error}\n"
             "Rerun the same command to try again."
         )
     print(
-        f"  teacher: {result.tool_calls_used} tool calls, "
+        f"  teacher ({result.backend}): {result.tool_calls_used} tool calls, "
         f"about ${result.estimated_cost_usd:.2f}"
     )
     return save_handbook_generation(
@@ -213,14 +288,24 @@ def teach(args: argparse.Namespace, generation: int) -> Handbook:
 
 
 def check_teacher(args: argparse.Namespace) -> None:
-    """Check the Codex CLI version and the teacher's credential, for free."""
-    try:
-        check = doctor(args.teacher)
-    except (OSError, RuntimeError) as exc:
-        raise SystemExit(f"could not run the Codex CLI: {exc}") from exc
+    """Check teacher readiness without making model calls."""
+    backend, resolved_target = resolve_teacher_backend(
+        args.teacher, getattr(args, "teacher_backend", "auto")
+    )
+    if backend == "codex":
+        try:
+            check = doctor(resolved_target)
+        except (OSError, RuntimeError) as exc:
+            raise SystemExit(f"could not run the Codex CLI: {exc}") from exc
+        if not check["ok"]:
+            raise SystemExit(f"teacher is not ready:\n{json.dumps(check, indent=2)}")
+        print(f"teacher is ready: {check['model']} on {check['codex_version']}")
+        return
+
+    check = litellm_doctor(resolved_target)
     if not check["ok"]:
         raise SystemExit(f"teacher is not ready:\n{json.dumps(check, indent=2)}")
-    print(f"teacher is ready: {check['model']} on {check['codex_version']}")
+    print(f"teacher is ready: {check['model']} on litellm")
 
 
 def train(args: argparse.Namespace) -> None:
@@ -309,8 +394,21 @@ def build_parser() -> argparse.ArgumentParser:
     teacher.add_argument(
         "--teacher",
         default="sol",
-        choices=sorted(load_codex_profiles().profiles),
-        help="Profile in textcraft/teacher/codex_profiles.json (default: sol)",
+        help=(
+            "Profile in textcraft/teacher/codex_profiles.json "
+            f"({', '.join(sorted(load_codex_profiles().profiles))}) "
+            "or any LiteLLM provider/model identifier (default: sol)"
+        ),
+    )
+    teacher.add_argument(
+        "--teacher-backend",
+        default="auto",
+        choices=("auto", "codex", "litellm"),
+        help=(
+            "Teacher runtime: 'litellm' calls LiteLLM directly (no Codex CLI "
+            "required), 'codex' requires pinned Codex CLI 0.146.1, 'auto' "
+            "uses Codex for named profiles when installed and LiteLLM otherwise"
+        ),
     )
 
     check = commands.add_parser(
@@ -334,7 +432,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     test = commands.add_parser("evaluate", parents=[shared], help="Evaluate a student")
     test.add_argument("--opponent", required=True, help="Player id, model or bot")
-    test.add_argument("--handbook", help="Handbook JSON; omit to play without one")
+    test.add_argument(
+        "--handbook",
+        help="Handbook .json or .md file; omit to play without one",
+    )
     test.add_argument(
         "--seeds", type=positive_int, default=10, help="Seeds, each played from both seats"
     )

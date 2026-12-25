@@ -1,0 +1,38 @@
+name: Request a Model on the Live Leaderboard
+description: Nominate an open-weight or frontier model for Bayesian Swiss placement on textcraft-rts.com.
+title: "[Leaderboard] Evaluate <model-name>"
+labels: ["leaderboard-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request a model to be evaluated in the live TextCraft Swiss leaderboard on [textcraft-rts.com](https://textcraft-rts.com).
+  - type: input
+    id: model_name
+    attributes:
+      label: Model name
+      placeholder: "e.g., Qwen3-235B-A22B or DeepSeek-V4"
+    validations:
+      required: true
+  - type: input
+    id: litellm_id
+    attributes:
+      label: Provider / LiteLLM model identifier
+      description: "Identifier usable through LiteLLM (OpenRouter, Anthropic, OpenAI, Vertex, Together, Azure, etc.)."
+      placeholder: "e.g., openrouter/qwen/qwen3-235b-a22b"
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: Recommended reasoning / scratchpad settings
+      placeholder: "e.g., reasoning_effort=medium, scratchpad=off"
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Links & notes
+      description: "Model card, API pricing, or any special parameters needed."
+    validations:
+      required: false

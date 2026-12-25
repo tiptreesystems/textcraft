@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use TextCraft in your research, please cite the paper below."
+title: "TextCraft: A Text-Native Strategy Benchmark and Training Ground for Language Models"
+type: software
+authors:
+  - family-names: Artiles
+    given-names: Alejandro H.
+  - family-names: Sinha
+    given-names: Amit
+  - family-names: Weiss
+    given-names: Martin
+  - family-names: Goyal
+    given-names: Anirudh
+  - family-names: Rahaman
+    given-names: Nasim
+repository-code: "https://github.com/tiptreesystems/textcraft"
+url: "https://textcraft-rts.com"
+license: MIT
+preferred-citation:
+  type: article
+  title: "TextCraft: A Text-Native Strategy Benchmark and Training Ground for Language Models"
+  authors:
+    - family-names: Artiles
+      given-names: Alejandro H.
+    - family-names: Sinha
+      given-names: Amit
+    - family-names: Weiss
+      given-names: Martin
+    - family-names: Goyal
+      given-names: Anirudh
+    - family-names: Rahaman
+      given-names: Nasim
+  year: 2026
+  url: "https://arxiv.org/abs/2611.41328"
+  identifiers:
+    - type: other
+      value: "arXiv:2611.41328"

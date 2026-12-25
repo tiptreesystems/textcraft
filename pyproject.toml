@@ -30,6 +30,7 @@ textcraft-tournament = "examples.run_tournament:main"
 textcraft-swiss = "examples.run_swiss_tournament:main"
 textcraft-team-matchup = "examples.run_team_matchup:main"
 textcraft-train = "main_experiments.skills.train_handbook:main"
+textcraft-eval-submission = "textcraft.submissions:main"
 
 [build-system]
 requires = ["setuptools>=68.0"]

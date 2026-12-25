@@ -13,6 +13,11 @@ from textcraft.teacher.codex_config import (
     load_codex_profiles,
 )
 from textcraft.teacher.config import TeacherToolConfig
+from textcraft.teacher.litellm_runner import (
+    LiteLLMTeacherSessionConfig,
+    litellm_doctor,
+    run_litellm_teacher_session,
+)
 from textcraft.teacher.sandbox import LogSandbox, SandboxViolation
 from textcraft.teacher.session import (
     PreparedTeacherSession,
@@ -23,6 +28,7 @@ from textcraft.teacher.session import (
 from textcraft.teacher.tools import ToolDispatcher, ToolOutcome
 
 __all__ = [
+    "LiteLLMTeacherSessionConfig",
     "LogSandbox",
     "PreparedTeacherSession",
     "SandboxViolation",
@@ -32,8 +38,10 @@ __all__ = [
     "ToolDispatcher",
     "ToolOutcome",
     "codex_session_config",
+    "litellm_doctor",
     "load_or_create_anonymizer_config",
     "load_codex_profiles",
     "prepare_teacher_session",
     "remap_handbook_sources",
+    "run_litellm_teacher_session",
 ]
