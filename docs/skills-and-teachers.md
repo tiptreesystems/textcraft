@@ -58,8 +58,8 @@ measure the student without one. Use a new `--out-dir` for every evaluation.
 
 ## Teacher setup
 
-The teacher runs in the Codex CLI with its shell, web search and other built-in
-tools disabled. It has four tools, limited to the anonymized games:
+The teacher runs in a read-only sandbox with four tools limited to the
+anonymized training games:
 
 | Tool | Function |
 | --- | --- |
@@ -68,16 +68,32 @@ tools disabled. It has four tools, limited to the anonymized games:
 | `grep_logs` | Search the logs |
 | `write_handbook` | Submit the handbook |
 
-Teacher sessions need **Codex CLI 0.146.1**
-([release](https://github.com/openai/codex/releases/tag/rust-v0.146.1)) and
-`OPENROUTER_API_KEY`. Set `TEXTCRAFT_CODEX_BINARY` if that version is not the `codex`
-on your path, then check the setup without spending anything:
+### Native LiteLLM backend (recommended)
+
+Any LiteLLM model with tool calling works directly without installing Codex CLI:
 
 ```bash
-textcraft-train check
+textcraft-train check --teacher anthropic/claude-sonnet-4-5
+textcraft-train train --student anthropic/claude-haiku-4-5 \
+  --teacher anthropic/claude-sonnet-4-5 --out-dir runs/haiku
+```
+
+Pass `--teacher-backend litellm` if you want to run a named profile from
+[codex_profiles.json](../textcraft/teacher/codex_profiles.json) through
+LiteLLM instead of Codex CLI.
+
+### Pinned Codex CLI backend (paper reproduction)
+
+To reproduce the exact paper harness, install **Codex CLI 0.146.1**
+([release](https://github.com/openai/codex/releases/tag/rust-v0.146.1)) and set
+`OPENROUTER_API_KEY`. Set `TEXTCRAFT_CODEX_BINARY` if that version is not the
+`codex` on your path, then check the setup without spending anything:
+
+```bash
+textcraft-train check --teacher sol --teacher-backend codex
 ```
 
 `--teacher` selects a profile from
-[codex_profiles.json](../textcraft/teacher/codex_profiles.json). The default is GPT-5.6
-Sol with high reasoning. The prompts are in
+[codex_profiles.json](../textcraft/teacher/codex_profiles.json) (default `sol`,
+GPT-5.6 Sol with high reasoning). The prompts are in
 [textcraft/teacher/prompts/](../textcraft/teacher/prompts/).

@@ -1,0 +1,7 @@
+{
+  "name": "Example Flank Pressure Bot",
+  "authors": ["TextCraft Maintainers"],
+  "type": "scripted_bot",
+  "description": "Reference ScriptedBot submission: 6-worker economy into continuous marauder and soldier pressure.",
+  "entrypoint": "bot.py:FlankPressureBot"
+}

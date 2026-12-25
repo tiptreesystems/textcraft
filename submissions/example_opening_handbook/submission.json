@@ -1,0 +1,9 @@
+{
+  "name": "Example Opening & Focus-Fire Handbook",
+  "authors": ["TextCraft Maintainers"],
+  "type": "skill_handbook",
+  "description": "Reference starter handbook demonstrating the TextCraft skill prompt format.",
+  "handbook_path": "handbook.skill.md",
+  "recommended_student": "anthropic/claude-haiku-4-5",
+  "char_cap": 8000
+}
